@@ -1,7 +1,7 @@
 {
  "version": 1,
- "updated": "2026-12-17T20:50:00Z",
- "updatedBy": "SETUP",
+ "updated": "2026-12-17T21:39:07Z",
+ "updatedBy": "RK",
  "fleet": [
   {
    "tail": "N42RF",
@@ -124,8 +124,8 @@
    "crew": [
     {
      "pos": "AC",
-     "id": "p-wood-chris",
-     "name": "Wood, Chris"
+     "id": "p-stokes-stanley",
+     "name": "Stokes, Stanley"
     },
     {
      "pos": "SIC",
