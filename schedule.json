@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-17T21:39:07Z",
+ "updated": "2026-12-17T22:06:56Z",
  "updatedBy": "RK",
  "fleet": [
   {
@@ -124,8 +124,8 @@
    "crew": [
     {
      "pos": "AC",
-     "id": "p-stokes-stanley",
-     "name": "Stokes, Stanley"
+     "id": "p-wood-chris",
+     "name": "Wood, Chris"
     },
     {
      "pos": "SIC",
