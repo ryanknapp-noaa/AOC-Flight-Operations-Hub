@@ -1,0 +1,593 @@
+{
+ "version": 1,
+ "updated": "2026-12-17T20:50:00Z",
+ "updatedBy": "SETUP",
+ "fleet": [
+  {
+   "tail": "N42RF",
+   "type": "WP-3D",
+   "name": "Kermit",
+   "home": "KLAL",
+   "location": "KCNW",
+   "city": "Waco, TX",
+   "status": "UP",
+   "note": ""
+  },
+  {
+   "tail": "N43RF",
+   "type": "WP-3D",
+   "name": "Miss Piggy",
+   "home": "KLAL",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "status": "DOWN",
+   "note": "Down for scheduled mx. ERTS ~15FEB2027"
+  },
+  {
+   "tail": "N46RF",
+   "type": "DHC-6",
+   "name": "",
+   "home": "KLAL",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "status": "UP",
+   "note": ""
+  },
+  {
+   "tail": "N48RF",
+   "type": "DHC-6",
+   "name": "",
+   "home": "KLAL",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "status": "DOWN",
+   "note": "Down for scheduled mx. ERTS ~COB 18DEC2026"
+  },
+  {
+   "tail": "N49RF",
+   "type": "G-IV",
+   "name": "Gonzo",
+   "home": "KLAL",
+   "location": "KDJT",
+   "city": "West Palm Beach, FL",
+   "status": "DOWN",
+   "note": "Down for scheduled mx. ERTS ~22DEC2026"
+  },
+  {
+   "tail": "N56RF",
+   "type": "DHC-6",
+   "name": "",
+   "home": "KLAL",
+   "location": "CYBW",
+   "city": "Calgary, AB",
+   "status": "DOWN",
+   "note": "Down for scheduled mx. ERTS ~28FEB2027"
+  },
+  {
+   "tail": "N57RF",
+   "type": "DHC-6",
+   "name": "",
+   "home": "KLAL",
+   "location": "KFMH",
+   "city": "Falmouth, MA",
+   "status": "UP",
+   "note": ""
+  },
+  {
+   "tail": "N65RF",
+   "type": "BE300",
+   "name": "",
+   "home": "KLAL",
+   "location": "KTPA",
+   "city": "Tampa, FL",
+   "status": "DOWN",
+   "note": "Down for scheduled mx. ERTS ~21DEC2026"
+  },
+  {
+   "tail": "N67RF",
+   "type": "BE300",
+   "name": "",
+   "home": "KLAL",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "status": "DOWN",
+   "note": "Down for scheduled mx. ERTS ~15JAN2027"
+  },
+  {
+   "tail": "N68RF",
+   "type": "BE300",
+   "name": "",
+   "home": "KLAL",
+   "location": "KSMF",
+   "city": "Sacramento, CA",
+   "status": "DOWN",
+   "note": "Down for unscheduled mx. ERTS ~18JAN2027"
+  }
+ ],
+ "flights": [
+  {
+   "id": "f1218-N42RF-1",
+   "date": "2026-12-18",
+   "tail": "N42RF",
+   "mission": "PMV-Transit",
+   "missionId": "",
+   "location": "KCNW",
+   "city": "Waco, TX",
+   "times": {
+    "brief": "2026-12-18T13:00:00Z",
+    "preflight": "2026-12-18T13:00:00Z",
+    "takeoff": "2026-12-18T15:00:00Z",
+    "land": "2026-12-18T17:30:00Z"
+   },
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [
+    {
+     "pos": "AC",
+     "id": "p-wood-chris",
+     "name": "Wood, Chris"
+    },
+    {
+     "pos": "SIC",
+     "id": "p-reeves-andrew",
+     "name": "Reeves, Andrew"
+    },
+    {
+     "pos": "FE",
+     "id": "p-ripp-joshua",
+     "name": "Ripp, Joshua"
+    },
+    {
+     "pos": "FE",
+     "id": "p-tyson-daniel",
+     "name": "Tyson, Daniel"
+    },
+    {
+     "pos": "MECH",
+     "id": "p-spayd-michael",
+     "name": "Spayd, Michael"
+    }
+   ],
+   "remarks": "REPO to KLAL."
+  },
+  {
+   "id": "f1218-N43RF-1",
+   "date": "2026-12-18",
+   "tail": "N43RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~15FEB2027"
+  },
+  {
+   "id": "f1218-N46RF-1",
+   "date": "2026-12-18",
+   "tail": "N46RF",
+   "mission": "PFT-Training",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {
+    "brief": "2026-12-18T17:00:00Z",
+    "preflight": "2026-12-18T18:00:00Z",
+    "takeoff": "2026-12-18T18:30:00Z",
+    "land": "2026-12-18T21:30:00Z"
+   },
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [
+    {
+     "pos": "AC",
+     "id": "p-viggiano-kieran",
+     "name": "Viggiano, Kieran"
+    },
+    {
+     "pos": "SIC",
+     "id": "p-valle-reinaldo",
+     "name": "Valle, Reinaldo"
+    },
+    {
+     "pos": "OBS",
+     "id": "p-sperk-larissa",
+     "name": "Sperk, Larissa"
+    }
+   ],
+   "remarks": "PFT."
+  },
+  {
+   "id": "f1218-N48RF-1",
+   "date": "2026-12-18",
+   "tail": "N48RF",
+   "mission": "PMV-Acft Mx Variable",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~COB 18DEC2026"
+  },
+  {
+   "id": "f1218-N49RF-1",
+   "date": "2026-12-18",
+   "tail": "N49RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KDJT",
+   "city": "West Palm Beach, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~22DEC2026"
+  },
+  {
+   "id": "f1218-N56RF-1",
+   "date": "2026-12-18",
+   "tail": "N56RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "CYBW",
+   "city": "Calgary, AB",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~28FEB2027"
+  },
+  {
+   "id": "f1218-N57RF-1",
+   "date": "2026-12-18",
+   "tail": "N57RF",
+   "mission": "PNE-NE Right Whale",
+   "missionId": "",
+   "location": "KFMH",
+   "city": "Falmouth, MA",
+   "times": {
+    "brief": "2026-12-18T12:00:00Z",
+    "preflight": "2026-12-18T12:30:00Z",
+    "takeoff": "2026-12-18T13:00:00Z",
+    "land": "2026-12-18T18:00:00Z"
+   },
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [
+    {
+     "pos": "AC",
+     "id": "p-feeley-lauren",
+     "name": "Feeley, Lauren"
+    },
+    {
+     "pos": "SIC",
+     "id": "p-owen-grace",
+     "name": "Owen, Grace"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-duley-pete",
+     "name": "Duley, Pete"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-cole-tim",
+     "name": "Cole, Tim"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-kelly-emily",
+     "name": "Kelly, Emily"
+    }
+   ],
+   "remarks": "Mission flt planned."
+  },
+  {
+   "id": "f1218-N57RF-2",
+   "date": "2026-12-18",
+   "tail": "N57RF",
+   "mission": "PNE-NE Right Whale",
+   "missionId": "",
+   "location": "KFMH",
+   "city": "Falmouth, MA",
+   "times": {
+    "brief": "2026-12-18T18:30:00Z",
+    "preflight": "2026-12-18T19:00:00Z",
+    "takeoff": "2026-12-18T19:30:00Z",
+    "land": "2026-12-18T22:30:00Z"
+   },
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [
+    {
+     "pos": "AC",
+     "id": "p-feeley-lauren",
+     "name": "Feeley, Lauren"
+    },
+    {
+     "pos": "SIC",
+     "id": "p-owen-grace",
+     "name": "Owen, Grace"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-duley-pete",
+     "name": "Duley, Pete"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-cole-tim",
+     "name": "Cole, Tim"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-kelly-emily",
+     "name": "Kelly, Emily"
+    }
+   ],
+   "remarks": "Mission flt planned."
+  },
+  {
+   "id": "f1218-N65RF-1",
+   "date": "2026-12-18",
+   "tail": "N65RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KTPA",
+   "city": "Tampa, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~21DEC2026"
+  },
+  {
+   "id": "f1218-N67RF-1",
+   "date": "2026-12-18",
+   "tail": "N67RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~15JAN2027"
+  },
+  {
+   "id": "f1218-N68RF-1",
+   "date": "2026-12-18",
+   "tail": "N68RF",
+   "mission": "PMV-Acft Mx Variable",
+   "missionId": "",
+   "location": "KSMF",
+   "city": "Sacramento, CA",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for unscheduled mx. ERTS ~18JAN2027"
+  },
+  {
+   "id": "f1219-N42RF-1",
+   "date": "2026-12-19",
+   "tail": "N42RF",
+   "mission": "PMV-Transit",
+   "missionId": "",
+   "location": "KCNW",
+   "city": "Waco, TX",
+   "times": {},
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [],
+   "remarks": "No flt scheduled."
+  },
+  {
+   "id": "f1219-N43RF-1",
+   "date": "2026-12-19",
+   "tail": "N43RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~15FEB2027"
+  },
+  {
+   "id": "f1219-N46RF-1",
+   "date": "2026-12-19",
+   "tail": "N46RF",
+   "mission": "PFT-Training",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {},
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [],
+   "remarks": "No flt scheduled."
+  },
+  {
+   "id": "f1219-N48RF-1",
+   "date": "2026-12-19",
+   "tail": "N48RF",
+   "mission": "PMV-Acft Mx Variable",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "No flt scheduled."
+  },
+  {
+   "id": "f1219-N49RF-1",
+   "date": "2026-12-19",
+   "tail": "N49RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KDJT",
+   "city": "West Palm Beach, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~22DEC2026"
+  },
+  {
+   "id": "f1219-N56RF-1",
+   "date": "2026-12-19",
+   "tail": "N56RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "CYBW",
+   "city": "Calgary, AB",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~28FEB2027"
+  },
+  {
+   "id": "f1219-N57RF-1",
+   "date": "2026-12-19",
+   "tail": "N57RF",
+   "mission": "PNE-NE Right Whale",
+   "missionId": "",
+   "location": "KFMH",
+   "city": "Falmouth, MA",
+   "times": {
+    "brief": "2026-12-19T12:00:00Z",
+    "preflight": "2026-12-19T12:30:00Z",
+    "takeoff": "2026-12-19T13:00:00Z",
+    "land": "2026-12-19T18:00:00Z"
+   },
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [
+    {
+     "pos": "AC",
+     "id": "p-feeley-lauren",
+     "name": "Feeley, Lauren"
+    },
+    {
+     "pos": "SIC",
+     "id": "p-owen-grace",
+     "name": "Owen, Grace"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-cole-tim",
+     "name": "Cole, Tim"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-mckenna-brigid",
+     "name": "McKenna, Brigid"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-laue-alison",
+     "name": "Laue, Alison"
+    }
+   ],
+   "remarks": "Mission flt planned."
+  },
+  {
+   "id": "f1219-N57RF-2",
+   "date": "2026-12-19",
+   "tail": "N57RF",
+   "mission": "PNE-NE Right Whale",
+   "missionId": "",
+   "location": "KFMH",
+   "city": "Falmouth, MA",
+   "times": {
+    "brief": "2026-12-19T18:30:00Z",
+    "preflight": "2026-12-19T19:00:00Z",
+    "takeoff": "2026-12-19T19:30:00Z",
+    "land": "2026-12-19T22:30:00Z"
+   },
+   "acStatus": "UP",
+   "msnStatus": "UP",
+   "crew": [
+    {
+     "pos": "AC",
+     "id": "p-feeley-lauren",
+     "name": "Feeley, Lauren"
+    },
+    {
+     "pos": "SIC",
+     "id": "p-owen-grace",
+     "name": "Owen, Grace"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-cole-tim",
+     "name": "Cole, Tim"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-mckenna-brigid",
+     "name": "McKenna, Brigid"
+    },
+    {
+     "pos": "SCI",
+     "id": "p-laue-alison",
+     "name": "Laue, Alison"
+    }
+   ],
+   "remarks": "Mission flt planned."
+  },
+  {
+   "id": "f1219-N65RF-1",
+   "date": "2026-12-19",
+   "tail": "N65RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KTPA",
+   "city": "Tampa, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~21DEC2026"
+  },
+  {
+   "id": "f1219-N67RF-1",
+   "date": "2026-12-19",
+   "tail": "N67RF",
+   "mission": "PMX-Acft Mx Fixed",
+   "missionId": "",
+   "location": "KLAL",
+   "city": "Lakeland, FL",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for scheduled mx. ERTS ~15JAN2027"
+  },
+  {
+   "id": "f1219-N68RF-1",
+   "date": "2026-12-19",
+   "tail": "N68RF",
+   "mission": "PMV-Acft Mx Variable",
+   "missionId": "",
+   "location": "KSMF",
+   "city": "Sacramento, CA",
+   "times": {},
+   "acStatus": "DOWN",
+   "msnStatus": "DOWN",
+   "crew": [],
+   "remarks": "Down for unscheduled mx. ERTS ~18JAN2027"
+  }
+ ]
+}
