@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AOC Flight Schedule</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23111%22/%3E%3Cpath d=%22M5 18l22-8-6 12-4-3-3 5v-6z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#ececec;--bg:#fff;--ink:#141414;--mut:#5c5c5c;--line:#d2d2d2;--soft:#f4f4f4;--bar:#dedede;--red:#cf1124;--grn:#12804a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--page:#0c0c0c;--bg:#161616;--ink:#ededed;--mut:#9c9c9c;--line:#2c2c2c;--soft:#1d1d1d;--bar:#242424;--red:#ff3b52;--grn:#22a45d;color-scheme:dark}}
+body.wall{--page:#0a0a0a;--bg:#141414;--ink:#f0f0f0;--mut:#a3a3a3;--line:#2a2a2a;--soft:#1b1b1b;--bar:#222;--red:#ff3b52;--grn:#22a45d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Archivo,"Arial Narrow",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1480px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{background:var(--bg);border-top:6px solid var(--ink);border-bottom:1px solid var(--line)}
+.app .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px 36px;padding-block:14px}
+@media(max-width:860px){.app .wrap{grid-template-columns:minmax(0,1fr) auto}.act{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:600px){.app .wrap{grid-template-columns:minmax(0,1fr)}.clocks{justify-self:start}.brand h1{white-space:normal}}
+.brand .org{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.brand h1{font-size:clamp(28px,3.4vw,40px);font-weight:800;font-stretch:110%;letter-spacing:-.01em;white-space:nowrap}
+.clocks{display:flex;border:1px solid var(--line)}
+.clk{padding:6px 16px;display:flex;flex-direction:column;align-items:flex-end}
+.clk+.clk{border-left:1px solid var(--line)}
+.clk b{font-size:30px;font-weight:700;font-stretch:90%;line-height:1}
+.clk span{font-size:12px;color:var(--mut);font-weight:600}
+.act{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:2px;font-weight:600;font-size:15px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri:hover{opacity:.9}
+.btn.quiet{color:var(--mut);font-weight:500}
+.btn.quiet:hover{color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feed{font-size:13px;color:var(--mut);background:var(--bg);border-bottom:1px solid var(--line)}
+.feed .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:7px}
+.feed .ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);margin-right:7px;vertical-align:1px}
+.feed .bad{color:var(--red);font-weight:600}
+.feed .bad::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px;vertical-align:1px}
+body.wall .act .btn:not(#wallBtn){display:none}
+body.wall .wrap{max-width:none;padding-inline:32px}
+</style>
+<header class="app">
+ <div class="wrap">
+  <div class="brand"><span class="org">NOAA Aircraft Operations Center &middot; Lakeland, FL</span><h1>Flight Schedule</h1></div>
+  <div class="clocks" aria-label="Current time">
+   <div class="clk"><b id="cL">----</b><span id="cLz">EST</span></div>
+   <div class="clk"><b id="cZ">----</b><span>UTC</span></div>
+  </div>
+  <div class="act">
+   <button class="btn quiet" id="wallBtn" type="button">Wall display</button>
+   <button class="btn quiet" id="adminBtn" type="button">Admin</button>
+  </div>
+ </div>
+</header>
+<div class="feed" role="status"><div class="wrap" id="feed">Loading schedule&hellip;</div></div>
+
+<div id="live">
+<style>
+.tb{background:var(--bg);border-bottom:1px solid var(--line)}
+.tb .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:14px 12px}
+.dnav{display:flex;align-items:center;gap:6px;flex:1 1 420px}
+.dnav h2{font-size:clamp(22px,2.4vw,30px);font-weight:800;font-stretch:105%;margin-left:10px}
+.ib{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:2px;font-size:18px;line-height:1}
+.ib:hover{border-color:var(--ink)}
+.tseg{display:inline-flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.tseg button{border:0;border-right:1px solid var(--line);background:var(--bg);min-height:38px;padding:0 13px;font-size:14px;font-weight:600;color:var(--mut)}
+.tseg button:last-child{border-right:0}
+.tseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.week{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr)) 40px;border-top:1px solid var(--line)}
+.week button{border:0;border-right:1px solid var(--line);background:none;padding:7px 10px;text-align:left;font-size:13px;color:var(--mut)}
+.week button:last-child{border-right:0}
+.week button.nav{text-align:center;font-size:16px;color:var(--ink)}
+.week b{display:block;font-size:16px;color:var(--ink)}
+.week button.sel{background:var(--soft);box-shadow:inset 0 -3px 0 var(--ink)}
+.week button.today b::after{content:" today";font-size:12px;font-weight:700;color:var(--red)}
+@media(max-width:700px){.week{grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px}.week button{padding:6px 4px;font-size:11px}.week button.today b::after{content:""}.week button.today b{color:var(--red)}}
+body.wall .tb .tseg,body.wall .week,body.wall .ib,body.wall #todayB{display:none}
+</style>
+<section class="tb">
+ <div class="wrap">
+  <div class="dnav">
+   <button class="ib" id="prevD" type="button" aria-label="Previous day">&lsaquo;</button>
+   <button class="btn sm" id="todayB" type="button">Today</button>
+   <button class="ib" id="nextD" type="button" aria-label="Next day">&rsaquo;</button>
+   <h2 id="dTitle"></h2>
+  </div>
+  <div class="tseg" role="group" aria-label="View"><button type="button" data-view="1">Day</button><button type="button" data-view="2">2 days</button></div>
+  <div class="tseg" role="group" aria-label="Filter aircraft"><button type="button" data-filt="all">All aircraft</button><button type="button" data-filt="fly">Flying</button><button type="button" data-filt="down">Down</button></div>
+ </div>
+ <nav class="week" id="week" aria-label="Week"></nav>
+</section>
+
+<style>
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--bg);border:1px solid var(--line);margin-top:18px}
+.kpi div{padding:12px 16px;border-right:1px solid var(--line)}
+.kpi div:last-child{border-right:0}
+.kpi small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.kpi strong{display:block;font-size:30px;font-weight:800;font-stretch:95%;line-height:1.1;margin-top:2px}
+.kpi span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.kpi .r strong{color:var(--red)}
+.kpi .g strong{color:var(--grn)}
+.kpi .wide{grid-column:span 2}
+@media(max-width:700px){.kpi .wide{grid-column:auto}.kpi div{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<section class="wrap"><div class="kpi" id="kpi"></div></section>
+
+<style>
+.colh{display:grid;gap:0;margin-top:22px;position:sticky;top:0;z-index:3;background:var(--page);padding-top:4px}
+.colh div{font-size:14px;font-weight:800;padding:6px 14px;border-bottom:2px solid var(--ink)}
+.acb{background:var(--bg);border:1px solid var(--line);margin-top:10px}
+.colh+.acb{margin-top:8px}
+.acb-h{display:grid;grid-template-columns:minmax(150px,1.1fr) auto minmax(150px,1fr) minmax(0,1.2fr);align-items:center;gap:8px 22px;background:var(--bar);padding:9px 14px;border-left:6px solid var(--grn)}
+.acb.down .acb-h{border-left-color:var(--red)}
+.acb-h .t b{font-size:22px;font-weight:800;font-stretch:105%;margin-right:8px}
+.acb-h .t span{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap}
+.stx{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);font-weight:600}
+.st{display:inline-block;min-width:58px;text-align:center;font-weight:800;font-size:13px;padding:4px 8px;color:#fff;letter-spacing:.02em;border-radius:2px}
+.st.UP{background:var(--grn)}
+.st.DOWN{background:var(--red)}
+.acb-h .loc b{font-weight:800;margin-right:8px}
+.acb-h .loc span{color:var(--mut);font-size:14px}
+.acb-h .msn{font-weight:700;text-align:right}
+@media(max-width:900px){.acb-h{grid-template-columns:minmax(0,1fr) auto}.acb-h .t,.acb-h .stx{grid-column:1/-1}.acb-h .t span{white-space:normal}.acb-h .loc{grid-column:1}.acb-h .msn{grid-column:2;text-align:right}}
+.dcols{display:grid}
+.dc{padding:12px 14px;min-height:56px}
+.dc+.dc{border-left:1px solid var(--line)}
+.dc>h4{display:none;margin:0 0 6px;font-size:13px;color:var(--mut)}
+@media(max-width:900px){.dcols{grid-template-columns:minmax(0,1fr)!important}.dc+.dc{border-left:0;border-top:1px solid var(--line)}.dc>h4{display:block}.colh{display:none}}
+.fe+.fe{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.fe-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
+.phase{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border:1px solid var(--ink);border-radius:2px}
+.phase.air{background:var(--ink);color:var(--bg)}
+.phase.done{border-color:var(--line);color:var(--mut);font-weight:600}
+.phase.down{border-color:var(--red);color:var(--red)}
+.mid{font-size:13px;color:var(--mut)}
+.chip{font-size:12px;font-weight:700;padding:1px 6px;border-radius:2px;color:#fff}
+.chip.UP{background:var(--grn)}.chip.DOWN{background:var(--red)}
+.tm{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0;margin:0 0 10px;border:1px solid var(--line)}
+.tc{padding:5px 9px;border-right:1px solid var(--line)}
+.tc:last-child{border-right:0}
+.tc dt{font-size:11px;font-weight:700;color:var(--mut)}
+.tc dd{margin:0}
+.tc b{display:block;font-size:20px;font-weight:700;font-stretch:92%;line-height:1.1}
+.tc small{font-size:12px;color:var(--mut)}
+.tc.past b{color:var(--mut);font-weight:500}
+.tc.next{background:var(--ink);color:var(--bg)}
+.tc.next dt,.tc.next small{color:var(--bg);opacity:.8}
+.tc.none b{color:var(--mut);font-weight:400}
+.fe.isdown .tc b{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:3px 14px;margin:0;padding:0;list-style:none;font-size:15px}
+.crew i{font-style:normal;display:inline-block;width:40px;font-size:12px;font-weight:700;color:var(--mut)}
+.rmk{margin:8px 0 0;font-size:14px;color:var(--mut)}
+.nf{margin:0;color:var(--mut);font-size:15px}
+.nf b{color:var(--ink);font-weight:600}
+.rmk.note{color:var(--ink);font-weight:600;margin-top:4px}
+.acb.down .rmk.note{color:var(--red)}
+.fe-top:empty{display:none}
+.empty{background:var(--bg);border:1px solid var(--line);padding:40px 20px;color:var(--mut);font-size:17px;margin-top:18px;text-align:center}
+.foot{color:var(--mut);font-size:13px;padding-block:22px 50px}
+body.wall .tc b{font-size:26px}
+body.wall .acb-h .t b{font-size:28px}
+body.wall .crew{font-size:18px}
+</style>
+<main class="wrap" id="board" aria-live="polite"></main>
+<footer class="wrap foot" id="foot"></footer>
+</div>
+
+<!-- ============ ADMIN ============ -->
+<div id="admin" hidden>
+<style>
+.abar{background:var(--ink)!important;color:var(--bg);border-bottom:0!important}
+.abar h2{color:var(--bg)}
+.abar .tabs button{border-color:rgba(128,128,128,.5)!important;color:var(--bg);background:transparent}
+.abar .tabs button[aria-selected=true]{background:var(--bg)!important;color:var(--ink)!important}
+.abar #dirty{color:var(--bg)!important;opacity:.75}
+.abar #dirty.on{opacity:1;font-weight:700}
+.abar #dirty.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px}
+.abar .btn{background:transparent;color:var(--bg);border-color:rgba(128,128,128,.6)}
+.abar .btn:hover{border-color:var(--bg)}
+.abar .btn.pri{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.panel,.build>div,.pane .scroll,.box,#connF{background:var(--bg);border:1px solid var(--line);padding:16px}
+.box{margin-top:16px!important}
+.flist{border-top:0!important;padding-top:0!important}
+.ed{border-top:0!important}
+.ed h3{padding-top:2px}
+.pane h2{margin-bottom:4px}
+.days{background:var(--bg)}
+.banner{background:var(--bg)}
+.flist button.fi[aria-pressed=true]{box-shadow:inset 4px 0 0 var(--red)!important}
+</style>
+<style>
+.abar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+.abar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px}
+.abar h2{font-size:22px;font-weight:800;margin-right:8px}
+.tabs{display:flex;gap:0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);border-right:0;background:none;min-height:40px;padding:0 14px;font-weight:600}
+.tabs button:last-child{border-right:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.abar .sp{flex:1}
+#dirty{font-size:14px;color:var(--mut)}
+#dirty.on{color:var(--red);font-weight:700}
+.pane{padding-block:20px 80px}
+.note{font-size:14px;color:var(--mut);margin:6px 0}
+.banner{border:2px solid var(--red);padding:12px 14px;margin:14px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.banner p{margin:0;flex:1 1 300px}
+label{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-bottom:3px}
+input[type=text],input[type=date],input[type=password],input:not([type]),select,textarea{width:100%;min-height:40px;border:1px solid var(--line);background:var(--bg);padding:6px 9px;border-radius:0;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box-shadow:inset 0 0 0 1px var(--ink)}
+input[aria-invalid=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+textarea{min-height:64px;resize:vertical}
+</style>
+<div class="abar"><div class="wrap">
+ <h2>Admin</h2>
+ <div class="tabs" role="tablist">
+  <button role="tab" data-tab="schedule" aria-selected="true">Schedule</button>
+  <button role="tab" data-tab="roster" aria-selected="false">Roster</button>
+  <button role="tab" data-tab="fleetA" aria-selected="false">Fleet</button>
+  <button role="tab" data-tab="conn" aria-selected="false">Publishing setup</button>
+ </div>
+ <span class="sp"></span>
+ <span id="dirty">No unpublished changes</span>
+ <button class="btn sm" id="discardBtn" type="button">Discard changes</button>
+ <button class="btn sm pri" id="submitBtn" type="button">Submit &amp; publish</button>
+ <button class="btn sm quiet" id="lockBtn" type="button">Lock admin</button>
+</div></div>
+<div class="wrap"><div id="adminMsg"></div></div>
+
+<!-- Schedule builder -->
+<style>
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:14px}
+.sw .wk{font-size:20px;font-weight:800;margin-right:10px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);margin-bottom:18px}
+.days button{border:0;border-right:1px solid var(--line);background:none;padding:8px;min-height:56px;text-align:left}
+.days button:last-child{border-right:0}
+.days button b{display:block;font-size:18px}
+.days button small{color:var(--mut);font-size:12px}
+.days button[aria-current=date]{background:var(--ink);color:var(--bg)}
+.days button[aria-current=date] small{color:inherit;opacity:.75}
+.days .w{color:var(--red)!important;font-weight:700}
+.build{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}}
+.flist{border-top:2px solid var(--ink)}
+.flist button.fi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 8px}
+.flist button.fi[aria-pressed=true]{background:var(--soft);box-shadow:inset 4px 0 0 var(--ink)}
+.flist .fi b{font-size:17px}
+.flist .fi small{display:block;color:var(--mut);font-size:13px}
+.flist .fi .wn{color:var(--red);font-weight:700}
+.flist .tools{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
+.ed{border-top:2px solid var(--ink);padding-top:12px}
+.ed h3{font-size:20px;font-weight:800;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ed h3 span{flex:1}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:16px}
+.g .wide{grid-column:1/-1}
+.tg{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:6px}
+@media(max-width:600px){.tg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tg input{font-size:20px;font-weight:700;text-align:center;letter-spacing:.03em}
+.tg small{display:block;text-align:center;color:var(--mut);font-size:13px;margin-top:2px}
+.zone{display:inline-flex;border:1px solid var(--ink)}
+.zone button,.seg button{border:0;background:none;min-height:34px;padding:0 12px;font-weight:700}
+.zone button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{min-height:40px;padding:0 16px;color:var(--mut)}
+.seg button.UP[aria-pressed=true]{background:var(--grn);color:#fff}
+.seg button.DOWN[aria-pressed=true]{background:var(--red);color:#fff}
+.sec{font-size:14px;font-weight:800;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.cr{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:center}
+.x{border:1px solid var(--line);background:none;min-height:40px;font-size:20px;line-height:1;color:var(--mut)}
+.x:hover{color:var(--red);border-color:var(--red)}
+.warn{margin:14px 0 0;padding:0;list-style:none}
+.warn li{padding:6px 0 6px 14px;border-left:3px solid var(--red);margin-bottom:4px;font-size:14px}
+.warn li.info{border-color:var(--line);color:var(--mut)}
+.copy{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.copy div{flex:1 1 140px}
+</style>
+<section class="wrap pane" data-pane="schedule">
+ <div class="sw">
+  <button class="btn sm" id="aPrev" type="button" aria-label="Previous week">&larr; Week</button>
+  <button class="btn sm" id="aNext" type="button" aria-label="Next week">Week &rarr;</button>
+  <span class="wk" id="aWeek"></span>
+  <div style="width:170px"><label for="aJump">Go to date</label><input type="date" id="aJump"></div>
+ </div>
+ <div class="days" id="aDays"></div>
+ <div class="build">
+  <div>
+   <div class="flist" id="aList"></div>
+   <div class="flist"><div class="tools">
+    <button class="btn sm pri" id="addF" type="button">Add flight</button>
+    <button class="btn sm" id="dupF" type="button">Duplicate</button>
+    <button class="btn sm" id="delF" type="button">Delete</button>
+    <button class="btn sm" id="idleF" type="button">Add lines for aircraft not yet listed</button>
+   </div>
+   <div class="copy">
+    <div><label for="copyTo">Copy this day's flights to</label><input type="date" id="copyTo"></div>
+    <button class="btn sm" id="copyBtn" type="button">Copy day</button>
+   </div></div>
+   <ul class="warn" id="aWarn"></ul>
+  </div>
+  <div class="ed" id="editor"></div>
+ </div>
+</section>
+
+<!-- Roster -->
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--mut);padding:6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.tbl td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl input,.tbl select{min-height:36px;padding:4px 6px;font-size:15px}
+.tbl .q{display:flex;flex-wrap:wrap;gap:2px 12px}
+.tbl .q label{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--ink);font-weight:500;margin:0;white-space:nowrap}
+.tbl input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.scroll{overflow-x:auto}
+.addrow{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr) minmax(0,180px) auto;gap:8px;align-items:end;margin:14px 0 22px}
+@media(max-width:700px){.addrow{grid-template-columns:1fr 1fr}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:8px}
+</style>
+<section class="wrap pane" data-pane="roster" hidden>
+ <h2 style="font-size:30px;font-weight:800">Crew roster</h2>
+ <p class="note">Everyone who can be assigned to a flight. The roster is stored as <code>roster.csv</code> in the repository (columns Full Name, Email, Position, Qualified On, Active), so it opens in Excel. Changes made here are written back to that file when you publish. Qualifications drive the warning when someone is placed on a type they are not qualified on. Inactive people stay on past flights but drop out of the crew pickers.</p>
+ <form class="addrow" id="addP" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,200px) auto">
+  <div><label for="nLast">Last name</label><input id="nLast" required autocomplete="off"></div>
+  <div><label for="nFirst">First name</label><input id="nFirst" autocomplete="off"></div>
+  <div><label for="nRole">Position</label><select id="nRole"></select></div>
+  <button class="btn sm pri" type="submit">Add to roster</button>
+ </form>
+ <div class="ctl"><div style="flex:0 1 280px"><label for="pFind">Find</label><input id="pFind" type="text" placeholder="Name or position" autocomplete="off"></div>
+  <label class="btn sm" style="display:inline-flex;align-items:center;margin:0;color:var(--ink);font-size:14px" for="pCsv">Import CSV</label><input type="file" id="pCsv" accept=".csv,text/csv" hidden>
+  <button class="btn sm" id="dlCsv2" type="button">Download roster.csv</button>
+  <span class="note" id="pCount"></span></div>
+ <p class="note">Import CSV adds people from a sheet with a <b>Full Name</b> column ("First Last" or "Last, First"); Email, Position, Qualified On and Active columns are read too if present. People already on the roster are skipped.</p>
+ <div class="scroll"><table class="tbl" id="pTbl"></table></div>
+</section>
+
+<!-- Fleet -->
+<section class="wrap pane" data-pane="fleetA" hidden>
+ <h2 style="font-size:30px;font-weight:800">Fleet</h2>
+ <p class="note">Standing status and current location for each aircraft. This drives the Fleet status panel. Per-flight aircraft and mission status are set on each flight.</p>
+ <form class="addrow" id="addA" style="grid-template-columns:110px 150px minmax(0,1fr) 100px auto">
+  <div><label for="nTail">Tail</label><input id="nTail" required autocomplete="off" placeholder="N00RF"></div>
+  <div><label for="nType">Type</label><input id="nType" required list="types" autocomplete="off"></div>
+  <div><label for="nName">Name</label><input id="nName" autocomplete="off"></div>
+  <div><label for="nHome">Home</label><input id="nHome" autocomplete="off" value="KLAL"></div>
+  <button class="btn sm pri" type="submit">Add aircraft</button>
+ </form>
+ <div class="scroll"><table class="tbl" id="aTbl"></table></div>
+</section>
+
+<!-- Connection -->
+<style>
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;max-width:900px}
+.box{max-width:900px;border-top:2px solid var(--ink);margin-top:30px;padding-top:12px}
+.box h3{font-size:20px;font-weight:800;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+code{background:var(--soft);padding:1px 5px;font-size:14px;overflow-wrap:anywhere}
+#connOut{margin-top:10px;font-size:14px}
+</style>
+<section class="wrap pane" data-pane="conn" hidden>
+ <h2 style="font-size:30px;font-weight:800">Publishing setup</h2>
+ <p class="note" style="max-width:780px">Submit &amp; publish writes <code>schedule.json</code> straight into the GitHub repository that hosts this page. That needs a GitHub fine-grained token with <b>Contents: Read and write</b> on this one repository. The token is kept only in this browser on this computer and is never written into the page or the repository.</p>
+ <form id="connF" autocomplete="off">
+  <div class="cg">
+   <div><label for="gOwner">GitHub owner (user or org)</label><input id="gOwner"></div>
+   <div><label for="gRepo">Repository</label><input id="gRepo"></div>
+   <div><label for="gBranch">Branch</label><input id="gBranch"></div>
+   <div><label for="gPath">Schedule file in repo</label><input id="gPath"></div>
+   <div><label for="gRoster">Roster file in repo</label><input id="gRoster"></div>
+   <div class="wide" style="grid-column:1/-1"><label for="gToken">Access token</label><input id="gToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="github_pat_..."></div>
+  </div>
+  <div class="row">
+   <button class="btn sm pri" type="submit">Save on this computer</button>
+   <button class="btn sm" id="testConn" type="button">Test connection</button>
+   <button class="btn sm quiet" id="forgetTok" type="button">Forget token</button>
+  </div>
+  <div id="connOut" role="status"></div>
+ </form>
+ <div class="box">
+  <h3>Publish without a token</h3>
+  <p class="note">Download the current draft as <code>schedule.json</code> and <code>roster.csv</code>, then upload them to the repository on github.com (Add file &rarr; Upload files) to replace the old ones.</p>
+  <div class="row"><button class="btn sm" id="dlJson" type="button">Download schedule.json</button><button class="btn sm" id="dlCsv" type="button">Download roster.csv</button></div>
+ </div>
+ <div class="box">
+  <h3>Change the admin password</h3>
+  <p class="note">The page stores only a SHA-256 fingerprint of the password. Type a new password, copy the fingerprint, and paste it over <code>adminHash</code> near the top of the script in <code>index.html</code>.</p>
+  <div class="cg"><div style="grid-column:1/-1"><label for="newPw">New password</label><input id="newPw" type="password" autocomplete="new-password"></div></div>
+  <p class="note">Fingerprint: <code id="newHash">&mdash;</code></p>
+ </div>
+</section>
+</div>
+
+<datalist id="types"></datalist>
+<datalist id="missions"></datalist>
+
+<!-- Dialogs -->
+<style>
+dialog{border:2px solid var(--ink);border-radius:0;padding:0;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog form{padding:22px}
+dialog h2{font-size:24px;font-weight:800;margin-bottom:12px}
+dialog .row{justify-content:flex-end}
+.err{color:var(--red);font-weight:600;font-size:14px;min-height:20px;margin:6px 0 0}
+.sum{margin:0 0 12px;padding-left:18px}
+</style>
+<dialog id="loginDlg">
+ <form id="loginF">
+  <h2>Admin sign-in</h2>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <p class="err" id="pwErr"></p>
+  <div class="row"><button class="btn sm" type="button" data-close>Cancel</button><button class="btn sm pri" type="submit">Open admin</button></div>
+ </form>
+</dialog>
+<dialog id="pubDlg">
+ <form id="pubF">
+  <h2>Publish schedule</h2>
+  <ul class="sum" id="pubSum"></ul>
+  <label for="pubBy">Your initials</label>
+  <input id="pubBy" required maxlength="6" autocomplete="off" style="text-transform:uppercase">
+  <p class="err" id="pubErr"></p>
+  <div class="row"><button class="btn sm" type="button" data-close>Cancel</button><button class="btn sm pri" type="submit" id="pubGo">Publish live</button></div>
+ </form>
+</dialog>
+<dialog id="askDlg">
+ <form id="askF">
+  <h2 id="askH"></h2>
+  <p id="askP" style="margin:0 0 16px"></p>
+  <div class="row"><button class="btn sm" type="button" data-close>Cancel</button><button class="btn sm pri" type="submit" id="askGo">Confirm</button></div>
+ </form>
+</dialog>
+
+<script type="application/json" id="embedded-schedule">
+{"schedule":{"version":1,"updated":"2026-12-17T20:50:00Z","updatedBy":"SETUP","fleet":[{"tail":"N42RF","type":"WP-3D","name":"Kermit","home":"KLAL","location":"KCNW","city":"Waco, TX","status":"UP","note":""},{"tail":"N43RF","type":"WP-3D","name":"Miss Piggy","home":"KLAL","location":"KLAL","city":"Lakeland, FL","status":"DOWN","note":"Down for scheduled mx. ERTS ~15FEB2027"},{"tail":"N46RF","type":"DHC-6","name":"","home":"KLAL","location":"KLAL","city":"Lakeland, FL","status":"UP","note":""},{"tail":"N48RF","type":"DHC-6","name":"","home":"KLAL","location":"KLAL","city":"Lakeland, FL","status":"DOWN","note":"Down for scheduled mx. ERTS ~COB 18DEC2026"},{"tail":"N49RF","type":"G-IV","name":"Gonzo","home":"KLAL","location":"KDJT","city":"West Palm Beach, FL","status":"DOWN","note":"Down for scheduled mx. ERTS ~22DEC2026"},{"tail":"N56RF","type":"DHC-6","name":"","home":"KLAL","location":"CYBW","city":"Calgary, AB","status":"DOWN","note":"Down for scheduled mx. ERTS ~28FEB2027"},{"tail":"N57RF","type":"DHC-6","name":"","home":"KLAL","location":"KFMH","city":"Falmouth, MA","status":"UP","note":""},{"tail":"N65RF","type":"BE300","name":"","home":"KLAL","location":"KTPA","city":"Tampa, FL","status":"DOWN","note":"Down for scheduled mx. ERTS ~21DEC2026"},{"tail":"N67RF","type":"BE300","name":"","home":"KLAL","location":"KLAL","city":"Lakeland, FL","status":"DOWN","note":"Down for scheduled mx. ERTS ~15JAN2027"},{"tail":"N68RF","type":"BE300","name":"","home":"KLAL","location":"KSMF","city":"Sacramento, CA","status":"DOWN","note":"Down for unscheduled mx. ERTS ~18JAN2027"}],"flights":[{"id":"f1218-N42RF-1","date":"2026-12-18","tail":"N42RF","mission":"PMV-Transit","missionId":"","location":"KCNW","city":"Waco, TX","times":{"brief":"2026-12-18T13:00:00Z","preflight":"2026-12-18T13:00:00Z","takeoff":"2026-12-18T15:00:00Z","land":"2026-12-18T17:30:00Z"},"acStatus":"UP","msnStatus":"UP","crew":[{"pos":"AC","id":"p-wood-chris","name":"Wood, Chris"},{"pos":"SIC","id":"p-reeves-andrew","name":"Reeves, Andrew"},{"pos":"FE","id":"p-ripp-joshua","name":"Ripp, Joshua"},{"pos":"FE","id":"p-tyson-daniel","name":"Tyson, Daniel"},{"pos":"MECH","id":"p-spayd-michael","name":"Spayd, Michael"}],"remarks":"REPO to KLAL."},{"id":"f1218-N43RF-1","date":"2026-12-18","tail":"N43RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~15FEB2027"},{"id":"f1218-N46RF-1","date":"2026-12-18","tail":"N46RF","mission":"PFT-Training","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{"brief":"2026-12-18T17:00:00Z","preflight":"2026-12-18T18:00:00Z","takeoff":"2026-12-18T18:30:00Z","land":"2026-12-18T21:30:00Z"},"acStatus":"UP","msnStatus":"UP","crew":[{"pos":"AC","id":"p-viggiano-kieran","name":"Viggiano, Kieran"},{"pos":"SIC","id":"p-valle-reinaldo","name":"Valle, Reinaldo"},{"pos":"OBS","id":"p-sperk-larissa","name":"Sperk, Larissa"}],"remarks":"PFT."},{"id":"f1218-N48RF-1","date":"2026-12-18","tail":"N48RF","mission":"PMV-Acft Mx Variable","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~COB 18DEC2026"},{"id":"f1218-N49RF-1","date":"2026-12-18","tail":"N49RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KDJT","city":"West Palm Beach, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~22DEC2026"},{"id":"f1218-N56RF-1","date":"2026-12-18","tail":"N56RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"CYBW","city":"Calgary, AB","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~28FEB2027"},{"id":"f1218-N57RF-1","date":"2026-12-18","tail":"N57RF","mission":"PNE-NE Right Whale","missionId":"","location":"KFMH","city":"Falmouth, MA","times":{"brief":"2026-12-18T12:00:00Z","preflight":"2026-12-18T12:30:00Z","takeoff":"2026-12-18T13:00:00Z","land":"2026-12-18T18:00:00Z"},"acStatus":"UP","msnStatus":"UP","crew":[{"pos":"AC","id":"p-feeley-lauren","name":"Feeley, Lauren"},{"pos":"SIC","id":"p-owen-grace","name":"Owen, Grace"},{"pos":"SCI","id":"p-duley-pete","name":"Duley, Pete"},{"pos":"SCI","id":"p-cole-tim","name":"Cole, Tim"},{"pos":"SCI","id":"p-kelly-emily","name":"Kelly, Emily"}],"remarks":"Mission flt planned."},{"id":"f1218-N57RF-2","date":"2026-12-18","tail":"N57RF","mission":"PNE-NE Right Whale","missionId":"","location":"KFMH","city":"Falmouth, MA","times":{"brief":"2026-12-18T18:30:00Z","preflight":"2026-12-18T19:00:00Z","takeoff":"2026-12-18T19:30:00Z","land":"2026-12-18T22:30:00Z"},"acStatus":"UP","msnStatus":"UP","crew":[{"pos":"AC","id":"p-feeley-lauren","name":"Feeley, Lauren"},{"pos":"SIC","id":"p-owen-grace","name":"Owen, Grace"},{"pos":"SCI","id":"p-duley-pete","name":"Duley, Pete"},{"pos":"SCI","id":"p-cole-tim","name":"Cole, Tim"},{"pos":"SCI","id":"p-kelly-emily","name":"Kelly, Emily"}],"remarks":"Mission flt planned."},{"id":"f1218-N65RF-1","date":"2026-12-18","tail":"N65RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KTPA","city":"Tampa, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~21DEC2026"},{"id":"f1218-N67RF-1","date":"2026-12-18","tail":"N67RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~15JAN2027"},{"id":"f1218-N68RF-1","date":"2026-12-18","tail":"N68RF","mission":"PMV-Acft Mx Variable","missionId":"","location":"KSMF","city":"Sacramento, CA","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for unscheduled mx. ERTS ~18JAN2027"},{"id":"f1219-N42RF-1","date":"2026-12-19","tail":"N42RF","mission":"PMV-Transit","missionId":"","location":"KCNW","city":"Waco, TX","times":{},"acStatus":"UP","msnStatus":"UP","crew":[],"remarks":"No flt scheduled."},{"id":"f1219-N43RF-1","date":"2026-12-19","tail":"N43RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~15FEB2027"},{"id":"f1219-N46RF-1","date":"2026-12-19","tail":"N46RF","mission":"PFT-Training","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{},"acStatus":"UP","msnStatus":"UP","crew":[],"remarks":"No flt scheduled."},{"id":"f1219-N48RF-1","date":"2026-12-19","tail":"N48RF","mission":"PMV-Acft Mx Variable","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"No flt scheduled."},{"id":"f1219-N49RF-1","date":"2026-12-19","tail":"N49RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KDJT","city":"West Palm Beach, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~22DEC2026"},{"id":"f1219-N56RF-1","date":"2026-12-19","tail":"N56RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"CYBW","city":"Calgary, AB","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~28FEB2027"},{"id":"f1219-N57RF-1","date":"2026-12-19","tail":"N57RF","mission":"PNE-NE Right Whale","missionId":"","location":"KFMH","city":"Falmouth, MA","times":{"brief":"2026-12-19T12:00:00Z","preflight":"2026-12-19T12:30:00Z","takeoff":"2026-12-19T13:00:00Z","land":"2026-12-19T18:00:00Z"},"acStatus":"UP","msnStatus":"UP","crew":[{"pos":"AC","id":"p-feeley-lauren","name":"Feeley, Lauren"},{"pos":"SIC","id":"p-owen-grace","name":"Owen, Grace"},{"pos":"SCI","id":"p-cole-tim","name":"Cole, Tim"},{"pos":"SCI","id":"p-mckenna-brigid","name":"McKenna, Brigid"},{"pos":"SCI","id":"p-laue-alison","name":"Laue, Alison"}],"remarks":"Mission flt planned."},{"id":"f1219-N57RF-2","date":"2026-12-19","tail":"N57RF","mission":"PNE-NE Right Whale","missionId":"","location":"KFMH","city":"Falmouth, MA","times":{"brief":"2026-12-19T18:30:00Z","preflight":"2026-12-19T19:00:00Z","takeoff":"2026-12-19T19:30:00Z","land":"2026-12-19T22:30:00Z"},"acStatus":"UP","msnStatus":"UP","crew":[{"pos":"AC","id":"p-feeley-lauren","name":"Feeley, Lauren"},{"pos":"SIC","id":"p-owen-grace","name":"Owen, Grace"},{"pos":"SCI","id":"p-cole-tim","name":"Cole, Tim"},{"pos":"SCI","id":"p-mckenna-brigid","name":"McKenna, Brigid"},{"pos":"SCI","id":"p-laue-alison","name":"Laue, Alison"}],"remarks":"Mission flt planned."},{"id":"f1219-N65RF-1","date":"2026-12-19","tail":"N65RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KTPA","city":"Tampa, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~21DEC2026"},{"id":"f1219-N67RF-1","date":"2026-12-19","tail":"N67RF","mission":"PMX-Acft Mx Fixed","missionId":"","location":"KLAL","city":"Lakeland, FL","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for scheduled mx. ERTS ~15JAN2027"},{"id":"f1219-N68RF-1","date":"2026-12-19","tail":"N68RF","mission":"PMV-Acft Mx Variable","missionId":"","location":"KSMF","city":"Sacramento, CA","times":{},"acStatus":"DOWN","msnStatus":"DOWN","crew":[],"remarks":"Down for unscheduled mx. ERTS ~18JAN2027"}]},"rosterCsv":"Full Name,Email,Position,Qualified On,Active\r\nAlaina Dawson,alaina.dawson@noaa.gov,,,Yes\r\nAndrew Moretina,Andrew.Moretina@noaa.gov,,,Yes\r\nAlexander Eden,alexander.eden@noaa.gov,,,Yes\r\nAndrew Reeves,andrew.reeves@noaa.gov,,,Yes\r\nAndrew Utama,andrew.utama@noaa.gov,,,Yes\r\nAshley Lundry,ashley.d.lundry@noaa.gov,,,Yes\r\nBrett Copare,brett.copare@noaa.gov,,,Yes\r\nCasey Marwine,casey.s.marwine@noaa.gov,,,Yes\r\nChelsea Parrish,chelsea.parrish@noaa.gov,,,Yes\r\nChris Wood,christopher.m.wood@noaa.gov,,,Yes\r\nChristopher Pericht,christopher.pericht@noaa.gov,,,Yes\r\nColleen Conley,colleen.conley@noaa.gov,,,Yes\r\nDaniel Acevedo,daniel.acevedo@noaa.gov,,,Yes\r\nDaniel Tyson,daniel.tyson@noaa.gov,,,Yes\r\nDavid Keith,david.b.keith@noaa.gov,,,Yes\r\nDavid Saunders,david.saunders@noaa.gov,,,Yes\r\nDavis Benningfield,davis.benningfield@noaa.gov,,,Yes\r\nDenielle Stillwagon,denielle.stillwagon@noaa.gov,,,Yes\r\nDylan Legus-Sleigh,dylan.legus-sleigh@noaa.gov,,,Yes\r\nElias Shiheiber,elias.shiheiber@noaa.gov,,,Yes\r\nEli Schoenike,eli.schoenike@noaa.gov,,,Yes\r\nEric Palmer,eric.palmer@noaa.gov,,,Yes\r\nGhislain Ngangnag,ghislain.ngangnang@noaa.gov,,,Yes\r\nGrace Owen,grace.owen@noaa.gov,,,Yes\r\nHayley Betker,hayley.betker@noaa.gov,,,Yes\r\nJacob Alvey,jacob.alvey@noaa.gov,,,Yes\r\nJacob Ellis,jacob.ellis@noaa.gov,,,Yes\r\nJacob Meier,jacob.meier@noaa.gov,,,Yes\r\nJames Carpenter,james.carpenter@noaa.gov,,,Yes\r\nJames Seibert,james.seibert@noaa.gov,,,Yes\r\nJC Clark,jason.c.clark@noaa.gov,,,Yes\r\nJoeseph Orlando,joeseph.orlando@noaa.gov,,,Yes\r\nJoshua Rannenberg,joshua.rannenberg@noaa.gov,,,Yes\r\nJoshua Ripp,joshua.ripp@noaa.gov,,,Yes\r\nJoyce Hirai,joyce.hirai@noaa.gov,,,Yes\r\nJustin Miyano,justin.miyano@noaa.gov,,,Yes\r\nKennieth Brewer,kennieth.brewer@noaa.gov,,,Yes\r\nKerri Englert,kerri.englert@noaa.gov,,,Yes\r\nKevin Doremus,kevin.g.doremus@noaa.gov,,,Yes\r\nKieran Viggiano,kieran.viggiano@noaa.gov,,,Yes\r\nKyler Johnson,kyler.johnson@noaa.gov,,,Yes\r\nLarissa Sperk,larissa.sperk@noaa.gov,,,Yes\r\nLauren Feeley,lauren.feeley@noaa.gov,,,Yes\r\nLucas Castro,lucas.castro@noaa.gov,,,Yes\r\nMason Carroll,mason.carroll@noaa.gov,,,Yes\r\nMatthew Taraboletti,matthew.taraboletti@noaa.gov,,,Yes\r\nMax Andersen,max.andersen@noaa.gov,,,Yes\r\nMegan Gaston,megan.gaston@noaa.gov,,,Yes\r\nMikasha Dye,mikasha.dye@noaa.gov,,,Yes\r\nNgedikes Benedict,ngedikes.benedict@noaa.gov,,,Yes\r\nNick Underwood,nicholas.underwood@noaa.gov,,,Yes\r\nNico Osborn,nicolas.b.osborn@noaa.gov,,,Yes\r\nNikki Hathaway,nikki.hathaway@noaa.gov,,,Yes\r\nPatricia Dunford,patricia.dunford@noaa.gov,,,Yes\r\nPatrick Lawler,patrick.lawler@noaa.gov,,,Yes\r\nPaul Flaherty,paul.flaherty@noaa.gov,,,Yes\r\nPierce Niemiec,pierce.niemiec@noaa.gov,,,Yes\r\nQuinn Kalen,quinn.kalen@noaa.gov,,,Yes\r\nRachel Cuthrell,rachel.cuthrell@noaa.gov,,,Yes\r\nReinaldo Valle,reinaldo.valle@noaa.gov,,,Yes\r\nRichard Park,richard.j.park@noaa.gov,,,Yes\r\nRobert Mitchell,robert.mitchell@noaa.gov,,,Yes\r\nRonald Dittoe,ronald.dittoe@noaa.gov,,,Yes\r\nRyan Miller,ryan.miller@noaa.gov,,,Yes\r\nRyan Seymour,ryan.seymour@noaa.gov,,,Yes\r\nSamantha Timmers,samantha.timmers@noaa.gov,,,Yes\r\nSara Towers,sara.towers@noaa.gov,,,Yes\r\nSavannah Crouse,savannah.crouse@noaa.gov,,,Yes\r\nSean Cheng,sean.cheng@noaa.gov,,,Yes\r\nSofia De Solo,sofia.desolo@noaa.gov,,,Yes\r\nStanley Stokes,stanley.stokes@noaa.gov,,,Yes\r\nTimothy Holland,timothy.holland@noaa.gov,,,Yes\r\nWalburg Wibowo,walburg.wibowo@noaa.gov,,,Yes\r\n\"Carrier, William\",william.j.carrier@noaa.gov,,,Yes\r\nWilliam Wysinger,william.wysinger@noaa.gov,,,Yes\r\nMichael Spayd,,Mechanic,,Yes\r\nPete Duley,,Scientist,,Yes\r\nTim Cole,,Scientist,,Yes\r\nEmily Kelly,,Scientist,,Yes\r\nBrigid McKenna,,Scientist,,Yes\r\nAlison Laue,,Scientist,,Yes\r\n"}
+</script>
+<script>
+{
+/* ------------------------------------------------------------------
+   Settings. Edit these if the repo layout or office time zone changes.
+------------------------------------------------------------------- */
+const CONFIG = {
+  dataFile: 'schedule.json',            // flights and fleet, relative to this page
+  rosterFile: 'roster.csv',             // crew roster (CSV), relative to this page
+  timeZone: 'America/New_York',         // office local time ("L")
+  pollSeconds: 60,                      // how often screens re-check for a new schedule
+  adminHash: '6a0144d8753c90c6658ed70ddf1b1d17e1f2cca48728a21edd001d90356a94c0', // SHA-256 of the admin password
+  idleLockMinutes: 30,
+  defaultBranch: 'main'
+};
+const TIMES = [['brief','Brief'],['depart','Departure'],['preflight','Preflight'],['takeoff','Takeoff'],['land','Land']];
+const POS = {AC:'Aircraft Commander',SIC:'Second in Command',FE:'Flight Engineer',NAV:'Navigator',FD:'Flight Director',MECH:'Mechanic',SE:'Systems Engineer',DT:'Data Technician',SCI:'Scientist',OBS:'Observer'};
+const POS_ROLE = {AC:'Pilot',SIC:'Pilot',MECH:'Mechanic',FE:'Flight Engineer',NAV:'Navigator',FD:'Flight Director',SE:'Systems Engineer',DT:'Data Technician',SCI:'Scientist'};
+const ROLES = ['Unassigned','Pilot','Flight Engineer','Navigator','Flight Director','Systems Engineer','Data Technician','Mechanic','Scientist','Other'];
+const TEMPLATES = {'G-IV':['AC','SIC','FD','SE'],'WP-3D':['AC','SIC','FE','FE','NAV','FD','MECH'],'DHC-6':['AC','SIC'],'BE300':['AC','SIC'],'King Air':['AC','SIC'],'Twin Otter':['AC','SIC']};
+const MISSIONS = ['Tropical Cyclone Recon','Synoptic Surveillance','Tail Doppler Radar','AR Recon','Winter Storm Recon','Snow Survey','Coastal Mapping','Marine Mammal Survey','Air Quality','Calibration','Training','Functional Check Flight','Ferry','Maintenance'];
+const LS = {conn:'aocsched.conn', token:'aocsched.token', draft:'aocsched.draft', by:'aocsched.by', wall:'aocsched.wall'};
+
+/* ---------------- helpers ---------------- */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+const partsFmt = new Intl.DateTimeFormat('en-US', {timeZone: CONFIG.timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+function parts(d) { const o = {}; for (const p of partsFmt.formatToParts(d)) o[p.type] = p.value; if (o.hour === '24') o.hour = '00'; return o; }
+function tzOffset(ms) { const p = parts(new Date(ms)); return (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000) / 60000; }
+function localToMs(ymd, hhmm) {
+  const [y, m, d] = ymd.split('-').map(Number), h = +hhmm.slice(0, 2), mi = +hhmm.slice(2);
+  const guess = Date.UTC(y, m - 1, d, h, mi);
+  let t = guess - tzOffset(guess) * 60000;
+  const o2 = tzOffset(t); t = guess - o2 * 60000;
+  return t;
+}
+const zuluToMs = (ymd, hhmm) => { const [y, m, d] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, d, +hhmm.slice(0, 2), +hhmm.slice(2)); };
+const ymdL = d => { const p = parts(d instanceof Date ? d : new Date(d)); return `${p.year}-${p.month}-${p.day}`; };
+const hmL = d => { const p = parts(d instanceof Date ? d : new Date(d)); return p.hour + p.minute; };
+const hmZ = d => { const x = new Date(d); return String(x.getUTCHours()).padStart(2, '0') + String(x.getUTCMinutes()).padStart(2, '0'); };
+const zAbbr = d => new Intl.DateTimeFormat('en-US', {timeZone: CONFIG.timeZone, timeZoneName: 'short'}).formatToParts(d).find(p => p.type === 'timeZoneName')?.value || 'L';
+const addDays = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); const x = new Date(Date.UTC(y, m - 1, d + n)); return x.toISOString().slice(0, 10); };
+const dow = ymd => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+const monday = ymd => addDays(ymd, -((dow(ymd) + 6) % 7));
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYSL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dayLong = ymd => { const [y, m, d] = ymd.split('-').map(Number); return `${DAYSL[dow(ymd)]} ${d} ${MONL[m - 1]} ${y}`; };
+const dayShort = ymd => { const [, m, d] = ymd.split('-').map(Number); return `${d} ${MON[m - 1]}`; };
+const dur = ms => { ms = Math.max(0, ms); const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000); return h + ':' + String(m).padStart(2, '0'); };
+const T = (f, k) => f.times && f.times[k] ? Date.parse(f.times[k]) : null;
+const noTimes = f => !TIMES.some(([k]) => f.times && f.times[k]);
+const firstTime = f => { for (const [k] of TIMES) { const t = T(f, k); if (t) return t; } return Infinity; };
+const todayL = () => ymdL(new Date());
+
+/* SHA-256 (self-contained so it also works from a file:// copy) */
+function sha256(str) {
+  const K = [], H = []; let n = 2, c = 0;
+  const frac = x => ((x - Math.floor(x)) * 4294967296) | 0;
+  while (c < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) { if (c < 8) H[c] = frac(Math.sqrt(n)); K[c++] = frac(Math.cbrt(n)); } n++; }
+  const b = new TextEncoder().encode(str), l = b.length, words = new Array(((l + 9 + 63) >> 6) << 4).fill(0);
+  for (let i = 0; i < l; i++) words[i >> 2] |= b[i] << (24 - (i % 4) * 8);
+  words[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+  words[words.length - 1] = l * 8;
+  const r = (x, s) => (x >>> s) | (x << (32 - s)), w = new Array(64);
+  for (let i = 0; i < words.length; i += 16) {
+    let [a, bb, cc, d, e, f, g, h] = H;
+    for (let j = 0; j < 64; j++) {
+      w[j] = j < 16 ? words[i + j] : (r(w[j-2],17) ^ r(w[j-2],19) ^ (w[j-2] >>> 10)) + w[j-7] + (r(w[j-15],7) ^ r(w[j-15],18) ^ (w[j-15] >>> 3)) + w[j-16] | 0;
+      const t1 = h + (r(e,6) ^ r(e,11) ^ r(e,25)) + ((e & f) ^ (~e & g)) + K[j] + w[j] | 0;
+      const t2 = (r(a,2) ^ r(a,13) ^ r(a,22)) + ((a & bb) ^ (a & cc) ^ (bb & cc)) | 0;
+      h = g; g = f; f = e; e = d + t1 | 0; d = cc; cc = bb; bb = a; a = t1 + t2 | 0;
+    }
+    [a, bb, cc, d, e, f, g, h].forEach((v, k) => H[k] = H[k] + v | 0);
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+function normalize(d) {
+  d = d && typeof d === 'object' ? d : {};
+  d.fleet = Array.isArray(d.fleet) ? d.fleet : [];
+  d.roster = Array.isArray(d.roster) ? d.roster : [];
+  d.flights = Array.isArray(d.flights) ? d.flights : [];
+  d.flights.forEach(f => { f.times = f.times || {}; f.crew = Array.isArray(f.crew) ? f.crew : []; });
+  return d;
+}
+/* Roster CSV: columns Full Name, Email, Position, Qualified On, Active (+ any extra columns, kept as-is) */
+const normPart = v => String(v || '').toLowerCase().replace(/[^a-z]/g, '');
+const pid = p => 'p-' + normPart(p.last) + '-' + normPart(p.first);
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  text = String(text || '').replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function splitName(n) {
+  n = String(n || '').replace(/\s+/g, ' ').trim();
+  if (n.includes(',')) { const [l, ...f] = n.split(','); return {last: l.trim(), first: f.join(',').trim()}; }
+  const i = n.indexOf(' ');
+  return i < 0 ? {last: n, first: ''} : {first: n.slice(0, i), last: n.slice(i + 1)};
+}
+function rosterFromCsv(text) {
+  const rows = parseCsv(text); if (!rows.length) return {people: [], extra: []};
+  const hdr = rows[0].map(h => h.trim()), lc = hdr.map(h => h.toLowerCase());
+  const ix = re => lc.findIndex(h => re.test(h));
+  const iName = ix(/^(full ?name|name)$/), iLast = ix(/^last/), iFirst = ix(/^first/), iEmail = ix(/e-?mail/), iPos = ix(/^(position|role)$/), iQ = ix(/qual/), iA = ix(/^active$/);
+  const known = new Set([iName, iLast, iFirst, iEmail, iPos, iQ, iA].filter(i => i >= 0));
+  const extra = hdr.filter((h, i) => h && !known.has(i));
+  const seen = new Set(), people = [];
+  for (const r of rows.slice(1)) {
+    const cell = i => i >= 0 ? String(r[i] || '').trim() : '';
+    const nm = iName >= 0 ? splitName(cell(iName)) : {last: cell(iLast), first: cell(iFirst)};
+    if (!nm.last) continue;
+    const pos = cell(iPos), role = ROLES.find(x => x.toLowerCase() === pos.toLowerCase());
+    const p = {id: pid(nm), last: nm.last, first: nm.first, raw: iName >= 0 ? cell(iName) : '', email: cell(iEmail), role: role || (pos ? 'Other' : 'Unassigned'),
+      quals: cell(iQ).split(/[;|]/).map(x => x.trim()).filter(Boolean), active: !/^(no|n|false|0|inactive)$/i.test(cell(iA)), extra: {}};
+    extra.forEach(h => p.extra[h] = String(r[hdr.indexOf(h)] || ''));
+    if (seen.has(p.id)) continue; seen.add(p.id); people.push(p);
+  }
+  return {people, extra};
+}
+function rosterToCsv(people, extra = []) {
+  const q = v => { v = String(v ?? ''); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const lines = [['Full Name', 'Email', 'Position', 'Qualified On', 'Active', ...extra].map(q).join(',')];
+  for (const p of people) {
+    const keepRaw = p.raw && (() => { const n = splitName(p.raw); return n.last === p.last && n.first === p.first; })();
+    const name = keepRaw ? p.raw : !p.first ? p.last : (p.first.includes(' ') ? `${p.last}, ${p.first}` : `${p.first} ${p.last}`);
+    lines.push([name, p.email || '', p.role && p.role !== 'Unassigned' ? p.role : '', (p.quals || []).join('; '), p.active === false ? 'No' : 'Yes', ...extra.map(h => p.extra?.[h] || '')].map(q).join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+const scheduleJson = d => JSON.stringify({version: 1, updated: d.updated, updatedBy: d.updatedBy, fleet: d.fleet, flights: d.flights}, null, 1) + '\n';
+/* People's ids follow their names; after a rename, point flight seats at the new id */
+function canonicalize(d) {
+  const used = new Set();
+  for (const p of d.roster) {
+    let id = pid(p), n = 2; while (used.has(id)) id = pid(p) + '-' + n++;
+    used.add(id);
+    if (id !== p.id) { for (const f of d.flights) for (const c of f.crew) if (c.id === p.id) c.id = id; p.id = id; }
+  }
+  for (const f of d.flights) for (const c of f.crew) { const p = d.roster.find(x => x.id === c.id); if (p) c.name = fullName(p); }
+  return d;
+}
+const fullName = p => p.first ? `${p.last}, ${p.first}` : p.last;
+const personName = (d, c) => { const p = d.roster.find(x => x.id === c.id); return p ? fullName(p) : (c.name || 'Unassigned'); };
+const ac = (d, tail) => d.fleet.find(a => a.tail === tail);
+const typeOf = (d, tail) => ac(d, tail)?.type || '';
+
+/* ---------------- live view ---------------- */
+let data = null, lastOk = 0, lastErr = null, viewDate = todayL(), followToday = true, lastToday = todayL();
+
+async function loadLive() {
+  try {
+    const t = '?t=' + Date.now();
+    const [r, rr] = await Promise.all([fetch(CONFIG.dataFile + t, {cache: 'no-store'}), fetch(CONFIG.rosterFile + t, {cache: 'no-store'}).catch(() => null)]);
+    if (!r.ok) throw new Error(r.status === 404 ? 'schedule.json not found' : 'HTTP ' + r.status);
+    const j = normalize(await r.json());
+    rosterWarn = '';
+    if (rr && rr.ok) { const rt = await rr.text(), ro = rosterFromCsv(rt); j.roster = ro.people; j.rosterExtra = ro.extra; j.rosterText = rt; }
+    else rosterWarn = rr && rr.status === 404 ? 'roster.csv was not found next to index.html, so crew show by the names saved on each flight.' : 'roster.csv could not be read, so crew show by the names saved on each flight.';
+    const changed = !data || j.updated !== data.updated || j.rosterText !== data.rosterText;
+    if (adminOpen && changed && data) noteRemoteChange(j);
+    data = j; lastOk = Date.now(); lastErr = null;
+    if (changed) renderLive(); else renderFeed();
+  } catch (e) {
+    lastErr = explain(e);
+    if (!data) { const emb = embedded(); if (emb) { data = emb; usingEmbedded = true; renderLive(); return; } }
+    renderFeed();
+    if (!data) $('board').innerHTML = `<div class="empty">The schedule could not be loaded. ${esc(lastErr)} Screens retry every ${CONFIG.pollSeconds} seconds.</div>`;
+  }
+}
+let usingEmbedded = false, rosterWarn = '';
+const ON_FILE = location.protocol === 'file:';
+function explain(e) {
+  const m = e && e.message || '';
+  if (/not found|HTTP/.test(m)) return m === 'schedule.json not found' ? 'schedule.json was not found next to index.html. Upload it to the same folder of the repository.' : `The server answered ${m}.`;
+  if (ON_FILE) return 'This page was opened as a file on this computer, and browsers block it from reading schedule.json.';
+  if (!/^https?:$/.test(location.protocol) || window.self !== window.top && !location.hostname.endsWith('github.io')) return 'This preview cannot read schedule.json. Open the GitHub Pages address instead.';
+  return 'The network did not answer. Check the connection; the board keeps retrying.';
+}
+function embedded() {
+  try {
+    const e = JSON.parse(document.getElementById('embedded-schedule').textContent), d = normalize(e.schedule);
+    const ro = rosterFromCsv(e.rosterCsv || ''); d.roster = ro.people; d.rosterExtra = ro.extra; d.rosterText = e.rosterCsv || '';
+    return d;
+  } catch { return null; }
+}
+
+function renderFeed() {
+  const bits = [];
+  if (data?.updated) {
+    const u = Date.parse(data.updated);
+    const same = ymdL(u) === todayL();
+    bits.push(`<span>Published ${same ? '' : esc(dayShort(ymdL(u))) + ' '}${hmL(u)}L / ${hmZ(u)}Z${data.updatedBy ? ' by ' + esc(data.updatedBy) : ''}</span>`);
+  }
+  if (lastErr && usingEmbedded && !lastOk) bits.push(`<span class="bad">Not live. ${esc(lastErr)} Showing the copy saved inside this page${location.hostname.endsWith('github.io') ? '' : '. Open the GitHub Pages address (https://&lt;owner&gt;.github.io/&lt;repo&gt;/) for the live schedule'}.</span>`);
+  else if (lastErr) bits.push(`<span class="bad">Connection problem. ${esc(lastErr)}${lastOk ? ' Showing data last confirmed at ' + hmL(lastOk) + 'L.' : ''}</span>`);
+  else if (lastOk) { const s = Math.round((Date.now() - lastOk) / 1000); bits.push(`<span class="ok">Live. Checked ${s < 5 ? 'just now' : s < 90 ? s + ' s ago' : Math.round(s / 60) + ' min ago'}, refreshes every ${CONFIG.pollSeconds} s</span>`); }
+  if (rosterWarn && !usingEmbedded) bits.push(`<span class="bad">${esc(rosterWarn)}</span>`);
+  $('feed').innerHTML = bits.join('');
+}
+
+function renderClock() {
+  const now = new Date();
+  $('cL').textContent = hmL(now) + 'L'; $('cLz').textContent = zAbbr(now) + ' \u00b7 ' + dayShortW(ymdL(now)); $('cZ').textContent = hmZ(now) + 'Z';
+}
+
+function phase(f, now) {
+  if (f.acStatus === 'DOWN') return {t: 'Aircraft down', c: 'down'};
+  if (f.msnStatus === 'DOWN') return {t: 'Mission down', c: 'down'};
+  const to = T(f, 'takeoff'), ld = T(f, 'land');
+  if (ld && now >= ld) return {t: 'Landed ' + hmL(ld) + 'L', c: 'done'};
+  if (to && now >= to) return {t: 'Airborne ' + dur(now - to) + (ld ? ', lands ' + hmL(ld) + 'L' : ''), c: 'air'};
+  const lbl = {brief: 'Briefing', depart: 'Departed', preflight: 'In preflight'};
+  for (const k of ['preflight', 'depart', 'brief']) { const t = T(f, k); if (t && now >= t) return {t: lbl[k], c: ''}; }
+  const ft = firstTime(f);
+  if (ft === Infinity) return {t: f.crew.length ? 'Times not set' : 'No flight', c: 'done'};
+  if (ft - now < 18 * 3600000) return {t: 'Brief in ' + dur(ft - now), c: ''};
+  return {t: 'Scheduled', c: 'done'};
+}
+
+function nextKey(f, now) {
+  if (f.msnStatus === 'DOWN' || f.acStatus === 'DOWN') return null;
+  for (const [k] of TIMES) { const t = T(f, k); if (t && t > now) return k; }
+  return null;
+}
+
+const flightsOn = (d, ymd) => d.flights.filter(f => f.date === ymd).sort((a, b) => String(a.tail).localeCompare(b.tail) || firstTime(a) - firstTime(b));
+const TSHORT = {brief: 'Brief', depart: 'Dep', preflight: 'P/F', takeoff: 'T/O', land: 'Land'};
+let viewMode = lsGet('aocsched.view') || (innerWidth >= 1000 ? '2' : '1'), filt = 'all';
+const visDays = () => viewMode === '2' ? [viewDate, addDays(viewDate, 1)] : [viewDate];
+const isFlight = f => !noTimes(f);
+const dayShortW = ymd => `${DAYS[dow(ymd)]} ${dayShort(ymd)}`;
+
+function tailsShown() {
+  const days = visDays(), t = new Set(data.fleet.map(a => a.tail));
+  for (const f of data.flights) if (days.includes(f.date) && f.tail) t.add(f.tail);
+  return [...t].sort();
+}
+function dayStatus(tail, day) {
+  const ls = flightsOn(data, day).filter(f => f.tail === tail), a = ac(data, tail);
+  if (ls.length) { const f = ls.find(isFlight) || ls[0]; return {ac: f.acStatus === 'DOWN' ? 'DOWN' : 'UP', msn: f.msnStatus === 'DOWN' ? 'DOWN' : 'UP', f, ls}; }
+  const s = a?.status === 'DOWN' ? 'DOWN' : 'UP';
+  return {ac: s, msn: s, f: null, ls};
+}
+
+function renderToolbar() {
+  const days = visDays();
+  $('dTitle').textContent = days.length > 1 ? `${dayShortW(days[0])} \u2013 ${dayShortW(days[1])} ${days[1].slice(0, 4)}` : dayLong(days[0]);
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === viewMode));
+  document.querySelectorAll('[data-filt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filt === filt));
+  $('todayB').disabled = viewDate === todayL();
+}
+
+function renderWeek() {
+  const ws = monday(viewDate), td = todayL(), days = visDays();
+  let h = `<button class="nav" type="button" data-wk="-7" aria-label="Previous week">&lsaquo;</button>`;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), n = data ? flightsOn(data, d).filter(isFlight).length : 0;
+    h += `<button type="button" data-day="${d}" class="${d === td ? 'today' : ''} ${days.includes(d) ? 'sel' : ''}" ${d === viewDate ? 'aria-current="date"' : ''}>${DAYS[dow(d)]}<b>${+d.slice(8)}</b>${n ? n + ' flt' : '\u2014'}</button>`;
+  }
+  h += `<button class="nav" type="button" data-wk="7" aria-label="Next week">&rsaquo;</button>`;
+  $('week').innerHTML = h;
+}
+
+function renderKpi() {
+  const d0 = viewDate, ts = tailsShown(), now = Date.now(), td = todayL();
+  const st = ts.map(t => ({t, ...dayStatus(t, d0)}));
+  const down = st.filter(s => s.ac === 'DOWN'), up = ts.length - down.length;
+  const fl = flightsOn(data, d0).filter(isFlight), live = fl.filter(f => f.acStatus !== 'DOWN' && f.msnStatus !== 'DOWN');
+  const tiles = [
+    `<div><small>Flights ${esc(dayShortW(d0))}</small><strong>${live.length}</strong><span>${fl.length - live.length ? `${fl.length - live.length} with a status down` : live.length ? [...new Set(live.map(f => f.tail))].join(', ') : 'None scheduled'}</span></div>`,
+    `<div class="g"><small>Aircraft up</small><strong>${up}<span style="display:inline;font-size:18px;color:var(--mut)"> / ${ts.length}</span></strong><span>${st.filter(s => s.ac === 'UP').map(s => s.t).join(', ') || 'None'}</span></div>`,
+    `<div class="${down.length ? 'r' : ''}"><small>Aircraft down</small><strong>${down.length}</strong><span>${down.map(s => s.t).join(', ') || 'None'}</span></div>`
+  ];
+  if (d0 === td) {
+    const win = data.flights.filter(f => [td, addDays(td, -1), addDays(td, 1)].includes(f.date));
+    const air = win.filter(f => f.acStatus !== 'DOWN' && f.msnStatus !== 'DOWN' && T(f, 'takeoff') && now >= T(f, 'takeoff') && (!T(f, 'land') || now < T(f, 'land')));
+    let nx = null;
+    for (const f of win) { const k = nextKey(f, now); if (k) { const t = T(f, k); if (!nx || t < nx.t) nx = {f, k, t}; } }
+    tiles.push(`<div><small>Airborne now</small><strong>${air.length}</strong><span>${air.map(f => `${esc(f.tail)} lands ${T(f, 'land') ? hmL(T(f, 'land')) + 'L' : '\u2014'}`).join(', ') || 'No aircraft airborne'}</span></div>`);
+    tiles.push(`<div class="wide"><small>Next event</small><strong>${nx ? `${hmL(nx.t)}L <span style="display:inline;font-size:18px;color:var(--mut)">${hmZ(nx.t)}Z</span>` : '\u2014'}</strong><span>${nx ? `${esc(nx.f.tail)} ${esc(TIMES.find(x => x[0] === nx.k)[1].toLowerCase())} in ${dur(nx.t - now)}` : 'Nothing else scheduled'}</span></div>`);
+  } else {
+    const first = fl.filter(f => f.acStatus !== 'DOWN' && f.msnStatus !== 'DOWN').sort((a, b) => firstTime(a) - firstTime(b))[0];
+    tiles.push(`<div class="wide"><small>First brief</small><strong>${first ? hmL(firstTime(first)) + 'L' : '\u2014'}</strong><span>${first ? `${esc(first.tail)} ${esc(first.mission || '')}` : 'No flights'}</span></div>`);
+  }
+  $('kpi').innerHTML = tiles.join('');
+}
+
+function timeEl(f, k, nk, now) {
+  const t = T(f, k), lab = TSHORT[k];
+  if (!t) return `<div class="tc none"><dt>${lab}</dt><dd><b>&mdash;</b></dd></div>`;
+  const cls = k === nk && t - now < 6 * 3600000 ? 'next' : t <= now ? 'past' : '';
+  const sL = ymdL(t) !== f.date ? '+1' : '', sZ = new Date(t).toISOString().slice(0, 10) !== f.date ? ' +1' : '';
+  return `<div class="tc ${cls}"><dt>${lab}</dt><dd><b>${hmL(t)}L${sL ? `<sup style="font-size:11px">${sL}</sup>` : ''}</b><small>${hmZ(t)}Z${sZ}</small></dd></div>`;
+}
+
+function flightEl(f, keys, now, hdr) {
+  const p = phase(f, now), nk = nextKey(f, now), down = f.acStatus === 'DOWN' || f.msnStatus === 'DOWN';
+  const chips = (f.acStatus !== hdr.ac || f.msnStatus !== hdr.msn) ? `<span class="chip ${f.acStatus === 'DOWN' ? 'DOWN' : 'UP'}">A/C ${f.acStatus === 'DOWN' ? 'DOWN' : 'UP'}</span><span class="chip ${f.msnStatus === 'DOWN' ? 'DOWN' : 'UP'}">MSN ${f.msnStatus === 'DOWN' ? 'DOWN' : 'UP'}</span>` : '';
+  const msn = f.mission && f.mission !== hdr.mission ? `<span class="mid"><b style="color:var(--ink)">${esc(f.mission)}</b></span>` : '';
+  const crew = f.crew.length ? `<ul class="crew">${f.crew.map(c => `<li><i>${esc(c.pos)}</i>${esc(personName(data, c))}</li>`).join('')}</ul>` : '<p class="nf">Crew not assigned</p>';
+  return `<div class="fe ${down ? 'isdown' : ''}">
+    <div class="fe-top">${p.t === 'Scheduled' ? '' : `<span class="phase ${p.c}">${esc(p.t)}</span>`}${chips}${msn}${f.missionId ? `<span class="mid">${esc(f.missionId)}</span>` : ''}</div>
+    <dl class="tm" style="--n:${keys.length}">${keys.map(k => timeEl(f, k, nk, now)).join('')}</dl>
+    ${crew}${f.remarks ? `<p class="rmk">${esc(f.remarks)}</p>` : ''}</div>`;
+}
+
+function dayCell(tail, day, keys, now, hdr) {
+  const s = dayStatus(tail, day), fl = s.ls.filter(isFlight), notes = s.ls.filter(f => !isFlight(f));
+  let h = `<h4>${esc(dayShortW(day))}</h4>`;
+  if (fl.length) h += fl.map(f => flightEl(f, keys, now, hdr)).join('');
+  const chips = !fl.length && (s.ac !== hdr.ac || s.msn !== hdr.msn) ? ` <span class="chip ${s.ac}">A/C ${s.ac}</span> <span class="chip ${s.msn}">MSN ${s.msn}</span>` : '';
+  for (const f of notes) {
+    const r = (f.remarks || '').trim();
+    if (!fl.length) h += `<p class="nf">No flight scheduled.${chips}</p>`;
+    if (r && !/^no fl(igh)?t scheduled\.?$/i.test(r)) h += `<p class="rmk note">${esc(r)}</p>`;
+  }
+  if (!s.ls.length) { const a = ac(data, tail); h += `<p class="nf">Nothing scheduled.${chips}</p>${a?.note ? `<p class="rmk note">${esc(a.note)}</p>` : ''}`; }
+  return `<section class="dc">${h}</section>`;
+}
+
+function renderBoard() {
+  const now = Date.now(), days = visDays();
+  const keys = TIMES.map(([k]) => k).filter(k => k !== 'depart' || data.flights.some(f => days.includes(f.date) && f.times?.depart));
+  let blocks = '';
+  for (const tail of tailsShown()) {
+    const a = ac(data, tail), s0 = dayStatus(tail, days[0]);
+    const anyFlight = days.some(d => dayStatus(tail, d).ls.some(isFlight));
+    if (filt === 'fly' && !anyFlight) continue;
+    if (filt === 'down' && s0.ac !== 'DOWN') continue;
+    const hdr = {ac: s0.ac, msn: s0.msn, mission: s0.f?.mission || ''};
+    const loc = s0.f?.location || a?.location || a?.home || '', city = s0.f?.city || (loc === a?.location ? a?.city : '') || '';
+    blocks += `<article class="acb ${s0.ac === 'DOWN' ? 'down' : ''}">
+      <header class="acb-h">
+        <div class="t"><b>${esc(tail)}</b><span>${esc(a?.type || '')}${a?.name ? ' \u00b7 ' + esc(a.name) : ''}</span></div>
+        <div class="stx">Aircraft <span class="st ${s0.ac}">${s0.ac}</span> Mission <span class="st ${s0.msn}">${s0.msn}</span></div>
+        <div class="loc"><b>${esc(loc || '\u2014')}</b><span>${esc(city)}</span></div>
+        <div class="msn">${esc(hdr.mission)}</div>
+      </header>
+      <div class="dcols" style="grid-template-columns:repeat(${days.length},minmax(0,1fr))">${days.map(d => dayCell(tail, d, keys, now, hdr)).join('')}</div>
+    </article>`;
+  }
+  const colh = days.length > 1 ? `<div class="colh" style="grid-template-columns:repeat(${days.length},minmax(0,1fr))">${days.map(d => `<div>${esc(dayLong(d))}${d === todayL() ? ' <span style="color:var(--red)">Today</span>' : ''}</div>`).join('')}</div>` : '';
+  $('board').innerHTML = blocks ? colh + blocks : `<div class="empty">${filt === 'all' ? 'Nothing is scheduled for these days.' : filt === 'fly' ? 'No aircraft are flying on these days.' : 'No aircraft are down.'}</div>`;
+  $('foot').textContent = `Times in ${zAbbr(new Date(localToMs(days[0], '1200')))} (L, Lakeland) and UTC (Z). The highlighted time is each flight's next event. Screens refresh every ${CONFIG.pollSeconds} seconds.`;
+}
+
+function renderLive() { renderFeed(); if (data) { renderToolbar(); renderWeek(); renderKpi(); renderBoard(); } }
+
+function go(d) { viewDate = d; followToday = viewDate === todayL(); renderLive(); }
+$('week').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.wk) go(addDays(viewDate, +b.dataset.wk));
+  if (b.dataset.day) go(b.dataset.day);
+});
+$('prevD').addEventListener('click', () => go(addDays(viewDate, -1)));
+$('nextD').addEventListener('click', () => go(addDays(viewDate, 1)));
+$('todayB').addEventListener('click', () => go(todayL()));
+document.querySelector('.tb').addEventListener('click', e => {
+  const b = e.target.closest('[data-view],[data-filt]'); if (!b) return;
+  if (b.dataset.view) { viewMode = b.dataset.view; lsSet('aocsched.view', viewMode); }
+  if (b.dataset.filt) filt = b.dataset.filt;
+  renderLive();
+});
+addEventListener('keydown', e => {
+  if (adminOpen || e.target.closest('input,textarea,select,dialog')) return;
+  if (e.key === 'ArrowLeft') go(addDays(viewDate, -1));
+  if (e.key === 'ArrowRight') go(addDays(viewDate, 1));
+});
+
+/* wall display: slow page-by-page scroll when the board is taller than the screen */
+let wallT = 0;
+function wallScroll() {
+  clearInterval(wallT);
+  if (!document.body.classList.contains('wall')) return;
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  wallT = setInterval(() => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max <= 10) return;
+    if (scrollY >= max - 5) scrollTo({top: 0, behavior: smooth}); else scrollBy({top: innerHeight * 0.75, behavior: smooth});
+  }, 12000);
+}
+
+/* wall display */
+function setWall(on) { document.body.classList.toggle('wall', on); $('wallBtn').textContent = on ? 'Exit wall display' : 'Wall display'; lsSet(LS.wall, on ? '1' : null); wallScroll(); if (on && location.hash !== '#wall') history.replaceState(null, '', '#wall'); if (!on && location.hash === '#wall') history.replaceState(null, '', location.pathname + location.search); }
+$('wallBtn').addEventListener('click', () => {
+  const on = !document.body.classList.contains('wall'); setWall(on);
+  if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+});
+
+/* ---------------- admin ---------------- */
+let adminOpen = false, base = null, baseSha = null, draft = null, aDate = todayL(), sel = null, entryZ = false, lastAct = Date.now(), failed = 0, lockUntil = 0;
+
+const conn = () => { let c = {}; try { c = JSON.parse(lsGet(LS.conn) || '{}'); } catch {} return {owner: c.owner || '', repo: c.repo || '', branch: c.branch || CONFIG.defaultBranch, path: c.path || CONFIG.dataFile, rosterPath: c.rosterPath || CONFIG.rosterFile, token: lsGet(LS.token) || ''}; };
+function guessRepo() {
+  const h = location.hostname;
+  if (!h.endsWith('.github.io')) return {};
+  const owner = h.split('.')[0], seg = location.pathname.split('/').filter(Boolean)[0];
+  return {owner, repo: seg && !seg.includes('.') ? seg : h};
+}
+const ready = c => c.owner && c.repo && c.token;
+
+const b64enc = s => { const b = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < b.length; i += 0x8000) r += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(r); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+async function gh(method, body, path) {
+  const c = conn(); path = path || c.path;
+  const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}` + (method === 'GET' ? '?ref=' + encodeURIComponent(c.branch) : '');
+  const r = await fetch(url, {method, cache: 'no-store', headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28', ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(j?.message || 'GitHub answered ' + r.status); e.status = r.status; throw e; }
+  return j;
+}
+async function ghFile(path) {
+  try {
+    const j = await gh('GET', null, path);
+    let text = j.content ? b64dec(j.content) : null;
+    if (text == null && j.download_url) text = await (await fetch(j.download_url + '?t=' + Date.now(), {cache: 'no-store'})).text();
+    return {text, sha: j.sha};
+  } catch (e) { if (e.status === 404) return {text: null, sha: null}; throw e; }
+}
+async function ghRead() {
+  const c = conn();
+  const [sf, rf] = await Promise.all([ghFile(c.path), ghFile(c.rosterPath)]);
+  const d = normalize(sf.text ? JSON.parse(sf.text) : {});
+  if (rf.text != null) { const ro = rosterFromCsv(rf.text); d.roster = ro.people; d.rosterExtra = ro.extra; }
+  d.rosterText = rf.text;
+  return {data: d, sha: sf.sha, rosterSha: rf.sha, rosterFound: rf.text != null, scheduleFound: sf.text != null};
+}
+
+function msg(html, tone) { $('adminMsg').innerHTML = html ? `<div class="banner" ${tone === 'ok' ? 'style="border-color:var(--grn)"' : ''}><p>${html}</p><button class="btn sm quiet" type="button" data-dismiss>Dismiss</button></div>` : ''; }
+$('adminMsg').addEventListener('click', e => { if (e.target.closest('[data-dismiss]')) msg(''); });
+
+$('adminBtn').addEventListener('click', () => { $('pwErr').textContent = ''; $('pw').value = ''; $('loginDlg').showModal(); $('pw').focus(); });
+document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+$('loginF').addEventListener('submit', e => {
+  e.preventDefault();
+  if (Date.now() < lockUntil) { $('pwErr').textContent = `Too many attempts. Try again in ${Math.ceil((lockUntil - Date.now()) / 1000)} s.`; return; }
+  if (sha256($('pw').value) !== CONFIG.adminHash) {
+    failed++; if (failed >= 5) { lockUntil = Date.now() + 60000; failed = 0; }
+    $('pwErr').textContent = 'Incorrect password.'; $('pw').select(); return;
+  }
+  failed = 0; $('pw').value = ''; $('loginDlg').close(); openAdmin();
+});
+
+async function openAdmin() {
+  adminOpen = true; lastAct = Date.now();
+  $('live').hidden = true; $('admin').hidden = false; $('adminBtn').hidden = true; $('wallBtn').hidden = true;
+  setWall(false);
+  fillConn();
+  msg('Loading the latest published schedule&hellip;');
+  const c = conn();
+  try {
+    if (ready(c)) { const r = await ghRead(); base = r.data; baseSha = r.sha; }
+    else { await loadLive(); base = normalize(clone(data || {})); baseSha = null; }
+    msg(ready(c) ? '' : 'Publishing is not set up on this computer yet. You can build the schedule now; open <b>Publishing setup</b> before you submit.');
+  } catch (e) {
+    base = normalize(clone(data || {})); baseSha = null;
+    msg(`Could not read the schedule from GitHub (${esc(e.message)}). Working from the copy on screen. Check <b>Publishing setup</b>.`);
+  }
+  draft = clone(base);
+  restoreDraft();
+  aDate = viewDate; sel = null;
+  renderAdmin();
+}
+
+function restoreDraft() {
+  let s = null; try { s = JSON.parse(lsGet(LS.draft) || 'null'); } catch {}
+  if (!s || !s.draft) return;
+  const savedAt = s.savedAt ? `${dayShort(ymdL(s.savedAt))} ${hmL(s.savedAt)}L` : 'earlier';
+  if (s.baseUpdated === base.updated) { draft = normalize(s.draft); msg(`Restored your unpublished changes from ${savedAt}.`, 'ok'); return; }
+  askDlg('Unpublished changes found', `This computer has draft changes from ${savedAt}, made before the latest publish. Apply them on top of the current schedule? Your edits win where both changed the same flight.`, 'Apply my changes', () => {
+    draft = merge(normalize(s.baseSnapshot || {}), normalize(s.draft), base); saveDraft(); renderAdmin();
+  }, () => lsSet(LS.draft, null));
+}
+
+let saveT = 0;
+function saveDraft() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => lsSet(LS.draft, JSON.stringify({draft, baseUpdated: base.updated, baseSnapshot: base, savedAt: Date.now()})), 300);
+  renderDirty();
+}
+
+function changes(b, d) {
+  const out = {fa: 0, fc: 0, fd: 0, r: 0, a: 0, flag: false};
+  const cmp = (A, B, key, cb) => { const m = new Map(A.map(x => [x[key], JSON.stringify(x)])); const n = new Map(B.map(x => [x[key], JSON.stringify(x)])); for (const [k, v] of n) { if (!m.has(k)) cb('a'); else if (m.get(k) !== v) cb('c'); } for (const k of m.keys()) if (!n.has(k)) cb('d'); };
+  cmp(b.flights, d.flights, 'id', t => out['f' + t]++);
+  cmp(b.roster, d.roster, 'id', () => out.r++);
+  cmp(b.fleet, d.fleet, 'tail', () => out.a++);
+  out.total = out.fa + out.fc + out.fd + out.r + out.a + (out.flag ? 1 : 0);
+  return out;
+}
+function renderDirty() {
+  const c = changes(base, draft), el = $('dirty');
+  el.textContent = c.total ? `${c.total} unpublished change${c.total > 1 ? 's' : ''}` : 'No unpublished changes';
+  el.classList.toggle('on', !!c.total);
+  $('discardBtn').disabled = !c.total;
+}
+
+function merge3(b, mine, theirs, key) {
+  const B = new Map(b.map(x => [x[key], JSON.stringify(x)])), M = new Map(mine.map(x => [x[key], x])), out = new Map(theirs.map(x => [x[key], x]));
+  for (const [k, v] of M) if (!B.has(k) || B.get(k) !== JSON.stringify(v)) out.set(k, v);
+  for (const k of B.keys()) if (!M.has(k)) out.delete(k);
+  return [...out.values()];
+}
+function merge(b, mine, theirs) {
+  const r = clone(theirs);
+  r.flights = merge3(b.flights, mine.flights, theirs.flights, 'id');
+  r.roster = merge3(b.roster, mine.roster, theirs.roster, 'id');
+  r.fleet = merge3(b.fleet, mine.fleet, theirs.fleet, 'tail');
+  r.rosterExtra = [...new Set([...(theirs.rosterExtra || []), ...(mine.rosterExtra || [])])];
+  return normalize(r);
+}
+
+function noteRemoteChange(j) {
+  if (!base || j.updated === base.updated) return;
+  msg(`A newer schedule was published ${j.updatedBy ? 'by ' + esc(j.updatedBy) + ' ' : ''}at ${hmL(Date.parse(j.updated))}L while you were editing. Your changes will be merged into it when you submit.`);
+}
+
+function askDlg(h, p, go, onYes, onNo) {
+  $('askH').textContent = h; $('askP').textContent = p; $('askGo').textContent = go;
+  const dlg = $('askDlg'); let yes = false;
+  $('askF').onsubmit = e => { e.preventDefault(); yes = true; dlg.close(); onYes(); };
+  dlg.onclose = () => { if (!yes && onNo) onNo(); dlg.onclose = null; };
+  dlg.showModal();
+}
+
+function lockAdmin() {
+  adminOpen = false; $('admin').hidden = true; $('live').hidden = false; $('adminBtn').hidden = false; $('wallBtn').hidden = false;
+  msg(''); renderLive();
+}
+$('lockBtn').addEventListener('click', lockAdmin);
+['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { lastAct = Date.now(); }, true));
+
+/* tabs */
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  document.querySelectorAll('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+  renderAdmin();
+});
+const tab = () => document.querySelector('.tabs [aria-selected=true]').dataset.tab;
+
+function renderAdmin() {
+  $('types').innerHTML = [...new Set([...draft.fleet.map(a => a.type), ...Object.keys(TEMPLATES)])].map(t => `<option>${esc(t)}</option>`).join('');
+  $('missions').innerHTML = [...new Set([...MISSIONS, ...draft.flights.map(f => f.mission).filter(Boolean)])].map(t => `<option>${esc(t)}</option>`).join('');
+  renderDirty();
+  const t = tab();
+  if (t === 'schedule') { renderDays(); renderList(); renderEditor(); renderWarn(); }
+  if (t === 'roster') renderRoster();
+  if (t === 'fleetA') renderFleetA();
+}
+
+/* ---- validation ---- */
+const fLabel = f => `${f.tail || 'TBD'} ${f.mission ? f.mission + ' ' : ''}${dayShort(f.date)}${T(f, 'brief') ? ' (brief ' + hmL(T(f, 'brief')) + 'L)' : ''}`;
+function validate(d) {
+  const out = [], byPerson = new Map(), byTail = new Map();
+  for (const f of d.flights) {
+    const L = fLabel(f);
+    const w = (m) => out.push({f: [f.id], date: f.date, m: `${L}: ${m}`});
+    if (!f.tail) w('no aircraft selected');
+    if (noTimes(f) && !f.crew.length) continue;
+    if (!f.mission) w('no mission type');
+    const ts = TIMES.map(([k]) => T(f, k)).filter(Boolean);
+    if (!T(f, 'takeoff') || !T(f, 'land')) w('takeoff or land time missing');
+    if (ts.length > 1 && ts[ts.length - 1] - ts[0] > 20 * 3600000) w('times span more than 20 hours, check the entries');
+    const up = f.msnStatus !== 'DOWN' && f.acStatus !== 'DOWN';
+    if (up && !f.crew.some(c => c.pos === 'AC' && c.id)) w('no aircraft commander assigned');
+    const type = typeOf(d, f.tail), seen = new Set(), open = f.crew.filter(c => !c.id).map(c => c.pos);
+    if (open.length) w(`open seat${open.length > 1 ? 's' : ''}: ${open.join(', ')}`);
+    for (const c of f.crew) {
+      if (!c.id) continue;
+      const p = d.roster.find(x => x.id === c.id), nm = personName(d, c);
+      if (seen.has(c.id)) w(`${nm} is listed twice`); seen.add(c.id);
+      if (!p) { w(`${nm} is no longer on the roster`); continue; }
+      if (p.active === false) w(`${nm} is marked inactive`);
+      if (type && p.quals?.length && !p.quals.includes(type)) w(`${nm} is not marked qualified on the ${type}`);
+      if (POS_ROLE[c.pos] && p.role && p.role !== 'Unassigned' && POS_ROLE[c.pos] !== p.role) w(`${nm} (${p.role}) is in the ${POS[c.pos]} seat`);
+    }
+    const s = firstTime(f), e = T(f, 'land') || (s !== Infinity ? s + 3600000 : null);
+    if (s !== Infinity && e && f.msnStatus !== 'DOWN') {
+      for (const c of f.crew) if (c.id) { (byPerson.get(c.id) || byPerson.set(c.id, []).get(c.id)).push({f, s, e}); }
+      if (f.tail) (byTail.get(f.tail) || byTail.set(f.tail, []).get(f.tail)).push({f, s, e});
+    }
+  }
+  const overlaps = (m, label) => { for (const [k, arr] of m) { arr.sort((a, b) => a.s - b.s); for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length && arr[j].s < arr[i].e; j++) { const A = arr[i].f, B = arr[j].f; out.push({f: [A.id, B.id], date: A.date, m: `${label(k)} is on two overlapping flights: ${fLabel(A)} and ${fLabel(B)}`}); } } };
+  overlaps(byPerson, id => personName(d, {id}));
+  overlaps(byTail, t => t);
+  return out;
+}
+
+/* ---- schedule builder ---- */
+function renderDays() {
+  const ws = monday(aDate), warns = validate(draft);
+  $('aWeek').textContent = `Week of ${dayShort(ws)} ${ws.slice(0, 4)}`;
+  $('aJump').value = aDate;
+  let h = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), n = draft.flights.filter(f => f.date === d && !noTimes(f)).length, wn = warns.filter(x => x.date === d).length;
+    h += `<button type="button" data-d="${d}" ${d === aDate ? 'aria-current="date"' : ''}><small>${DAYS[dow(d)]}${d === todayL() ? ' \u00b7 today' : ''}</small><b>${+d.slice(8)}</b><small>${n} flt${wn ? ` \u00b7 <span class="w">${wn} check</span>` : ''}</small></button>`;
+  }
+  $('aDays').innerHTML = h;
+}
+$('aDays').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; aDate = b.dataset.d; sel = null; renderAdmin(); });
+$('aPrev').addEventListener('click', () => { aDate = addDays(aDate, -7); sel = null; renderAdmin(); });
+$('aNext').addEventListener('click', () => { aDate = addDays(aDate, 7); sel = null; renderAdmin(); });
+$('aJump').addEventListener('change', e => { if (e.target.value) { aDate = e.target.value; sel = null; renderAdmin(); } });
+
+function listItem(f, warns) {
+  const t = T(f, 'brief') || firstTime(f), wn = warns.filter(x => x.f.includes(f.id)).length;
+  const st = (f.acStatus === 'DOWN' ? 'A/C DOWN ' : '') + (f.msnStatus === 'DOWN' ? 'MSN DOWN' : '');
+  return `<button type="button" class="fi" data-f="${esc(f.id)}" aria-pressed="${f.id === sel}"><b>${esc(f.tail || 'Aircraft TBD')}</b> &middot; ${esc(f.mission || 'Mission TBD')}<small>${t !== Infinity ? 'Brief ' + hmL(t) + 'L' : f.crew.length ? 'Times not set' : 'No flight'}${st ? ' \u00b7 <span class="wn">' + st + '</span>' : ''}${wn ? ` \u00b7 <span class="wn">${wn} to check</span>` : ''}</small></button>`;
+}
+function renderList() {
+  const fl = flightsOn(draft, aDate), warns = validate(draft);
+  if (sel && !fl.some(f => f.id === sel)) sel = null;
+  if (!sel && fl.length) sel = fl[0].id;
+  $('aList').innerHTML = fl.length ? fl.map(f => listItem(f, warns)).join('') : `<p class="note" style="padding:10px 0">No flights on ${esc(dayLong(aDate))}.</p>`;
+  $('dupF').disabled = $('delF').disabled = !sel;
+  $('copyBtn').disabled = !fl.length;
+}
+$('aList').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; sel = b.dataset.f; renderList(); renderEditor(); });
+
+function renderWarn() {
+  const ws = monday(aDate), we = addDays(ws, 6);
+  const w = validate(draft).filter(x => x.date >= ws && x.date <= we);
+  $('aWarn').innerHTML = w.length ? w.map(x => `<li>${esc(x.m)}</li>`).join('') : `<li class="info">No conflicts found this week.</li>`;
+}
+
+function newFlight(date) {
+  const a = draft.fleet.find(x => x.status !== 'DOWN') || draft.fleet[0];
+  return {id: uid('f'), date, tail: a?.tail || '', mission: '', missionId: '', location: a?.location || a?.home || '', city: a?.city || '', times: {}, acStatus: 'UP', msnStatus: 'UP', crew: templateFor(a?.type).map(pos => ({pos, id: '', name: ''})), remarks: ''};
+}
+const templateFor = type => TEMPLATES[type] || ['AC', 'SIC'];
+
+$('addF').addEventListener('click', () => { const f = newFlight(aDate); draft.flights.push(f); sel = f.id; saveDraft(); renderAdmin(); $('f-tail')?.focus(); });
+$('idleF').addEventListener('click', () => {
+  const listed = new Set(draft.flights.filter(f => f.date === aDate).map(f => f.tail));
+  const add = draft.fleet.filter(a => !listed.has(a.tail));
+  for (const a of add) draft.flights.push({id: uid('f'), date: aDate, tail: a.tail, mission: '', missionId: '', location: a.location || a.home || '', city: a.city || '', times: {}, acStatus: a.status === 'DOWN' ? 'DOWN' : 'UP', msnStatus: a.status === 'DOWN' ? 'DOWN' : 'UP', crew: [], remarks: a.note || (a.status === 'DOWN' ? '' : 'No flt scheduled.')});
+  saveDraft(); renderAdmin();
+  msg(add.length ? `Added ${add.length} status line${add.length > 1 ? 's' : ''} from the Fleet tab's current status, location and note.` : 'Every aircraft already has a line on this day.', 'ok');
+});
+$('dupF').addEventListener('click', () => { const s = draft.flights.find(f => f.id === sel); if (!s) return; const f = clone(s); f.id = uid('f'); draft.flights.push(f); sel = f.id; saveDraft(); renderAdmin(); });
+$('delF').addEventListener('click', () => {
+  const s = draft.flights.find(f => f.id === sel); if (!s) return;
+  askDlg('Delete flight', `Remove ${s.tail || 'this flight'} ${s.mission || ''} on ${dayLong(s.date)} from the draft? It stays on the live board until you publish.`, 'Delete', () => { draft.flights = draft.flights.filter(f => f.id !== sel); sel = null; saveDraft(); renderAdmin(); });
+});
+$('copyBtn').addEventListener('click', () => {
+  const to = $('copyTo').value; if (!to) { $('copyTo').focus(); return; }
+  const src = flightsOn(draft, aDate), shift = (localToMs(to, '1200') - localToMs(aDate, '1200'));
+  for (const s of src) {
+    const f = clone(s); f.id = uid('f'); f.date = to;
+    for (const [k] of TIMES) if (f.times[k]) f.times[k] = new Date(Date.parse(f.times[k]) + shift).toISOString().replace('.000', '');
+    draft.flights.push(f);
+  }
+  aDate = to; sel = null; saveDraft(); renderAdmin();
+  msg(`Copied ${src.length} flight${src.length > 1 ? 's' : ''} to ${esc(dayLong(to))}. Mission numbers were copied too, update them if they change by day.`, 'ok');
+});
+
+function personOptions(c, type) {
+  const want = POS_ROLE[c.pos];
+  const ppl = draft.roster.filter(p => p.active !== false || p.id === c.id).slice().sort((a, b) => ((b.role === want) - (a.role === want)) || fullName(a).localeCompare(fullName(b)));
+  const anyMatch = ppl.some(p => p.role === want);
+  let h = `<option value="">Select&hellip;</option>`, grp = null;
+  for (const p of ppl) {
+    const g = !anyMatch ? 'Roster' : p.role === want ? (want + 's') : 'Everyone else';
+    if (g !== grp) { if (grp) h += '</optgroup>'; h += `<optgroup label="${esc(g)}">`; grp = g; }
+    const nq = type && p.quals?.length && !p.quals.includes(type);
+    h += `<option value="${esc(p.id)}" ${p.id === c.id ? 'selected' : ''}>${esc(fullName(p))}${nq ? ' (not qual\u2019d ' + esc(type) + ')' : ''}</option>`;
+  }
+  if (grp) h += '</optgroup>';
+  if (c.id && !draft.roster.some(p => p.id === c.id)) h += `<option value="${esc(c.id)}" selected>${esc(c.name || 'Removed')} (not on roster)</option>`;
+  return h;
+}
+
+function crewRows(f) {
+  const type = typeOf(draft, f.tail);
+  return f.crew.map((c, i) => `<div class="cr"><select id="c-pos-${i}" aria-label="Position ${i + 1}">${Object.keys(POS).map(p => `<option value="${p}" ${p === c.pos ? 'selected' : ''}>${p}</option>`).join('')}</select><select id="c-per-${i}" aria-label="${esc(POS[c.pos] || c.pos)}">${personOptions(c, type)}</select><button type="button" class="x" data-rm="${i}" aria-label="Remove ${esc(c.pos)} position">&times;</button></div>`).join('') || '<p class="note">No crew positions. Add one or apply the aircraft template.</p>';
+}
+
+function showTime(iso) { if (!iso) return ''; return entryZ ? hmZ(iso) : hmL(iso); }
+function renderEditor() {
+  const f = draft.flights.find(x => x.id === sel), ed = $('editor');
+  if (!f) { ed.innerHTML = `<h3><span>No flight selected</span></h3><p class="note">Choose a flight on the left, or add one for ${esc(dayLong(aDate))}.</p>`; return; }
+  const seg = (name, v) => `<div class="seg" role="group" aria-label="${name}">${['UP', 'DOWN'].map(s => `<button type="button" class="${s}" data-seg="${name}" data-v="${s}" aria-pressed="${(v || 'UP') === s}">${s}</button>`).join('')}</div>`;
+  ed.innerHTML = `<h3><span id="edT">${esc(f.tail || 'New flight')} &middot; ${esc(dayLong(f.date))}</span></h3>
+  <div class="g">
+    <div><label for="f-date">Schedule date</label><input type="date" id="f-date" value="${esc(f.date)}"></div>
+    <div><label for="f-tail">Aircraft</label><select id="f-tail"><option value="">Select&hellip;</option>${draft.fleet.map(a => `<option value="${esc(a.tail)}" ${a.tail === f.tail ? 'selected' : ''}>${esc(a.tail)} ${esc(a.type)}${a.status === 'DOWN' ? ' (down)' : ''}</option>`).join('')}</select></div>
+    <div><label for="f-mission">Mission type</label><input id="f-mission" list="missions" value="${esc(f.mission)}" autocomplete="off"></div>
+    <div><label for="f-mid">Mission number</label><input id="f-mid" value="${esc(f.missionId)}" autocomplete="off" placeholder="e.g. 20261218N1"></div>
+    <div><label for="f-loc">Location</label><input id="f-loc" value="${esc(f.location)}" autocomplete="off" placeholder="ICAO, e.g. KLAL"></div>
+    <div><label for="f-city">Location name</label><input id="f-city" value="${esc(f.city)}" autocomplete="off" placeholder="e.g. Lakeland, FL"></div>
+  </div>
+  <div class="sec"><span>Times</span><span class="zone" role="group" aria-label="Enter times in"><button type="button" data-z="L" aria-pressed="${!entryZ}">Enter in L</button><button type="button" data-z="Z" aria-pressed="${entryZ}">Enter in Z</button></span></div>
+  <div class="tg">${TIMES.map(([k, l]) => `<div><label for="t-${k}">${l}</label><input id="t-${k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HHMM" value="${showTime(f.times[k])}"><small id="tz-${k}"></small></div>`).join('')}</div>
+  <p class="note">24-hour time. A time earlier than the one before it is taken as the next day. Leave every time blank for a no-flight status line.</p>
+  <div class="sec"><span>Status</span></div>
+  <div class="g"><div><label>Aircraft</label>${seg('acStatus', f.acStatus)}</div><div><label>Mission</label>${seg('msnStatus', f.msnStatus)}</div></div>
+  <div class="sec"><span>Crew</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addPos">Add position</button><button type="button" class="btn sm" id="tmpl">Apply ${esc(typeOf(draft, f.tail) || 'aircraft')} crew template</button></span></div>
+  <div id="crewBox">${crewRows(f)}</div>
+  <div class="sec"><span>Remarks</span></div>
+  <textarea id="f-rmk" aria-label="Remarks" maxlength="300">${esc(f.remarks)}</textarea>`;
+  updateTimeEcho(f);
+}
+
+function parseHM(v) { const s = String(v).replace(/[^0-9]/g, ''); if (!s) return ''; if (s.length < 3 || s.length > 4) return null; const p = s.padStart(4, '0'), h = +p.slice(0, 2), m = +p.slice(2); return h < 24 && m < 60 ? p : null; }
+function readTimes(f) {
+  let prev = null; const out = {};
+  for (const [k] of TIMES) {
+    const inp = $('t-' + k), v = parseHM(inp.value);
+    inp.setAttribute('aria-invalid', v === null);
+    if (!v) { if (v === null && f.times[k]) out[k] = f.times[k]; continue; }
+    let t = entryZ ? zuluToMs(f.date, v) : localToMs(f.date, v);
+    if (prev && t < prev) t += 86400000;
+    prev = t; out[k] = new Date(t).toISOString().replace('.000', '');
+  }
+  return out;
+}
+function updateTimeEcho(f) {
+  for (const [k] of TIMES) {
+    const el = $('tz-' + k), t = f.times[k]; if (!el) continue;
+    if (!t) { el.textContent = ''; continue; }
+    const dL = ymdL(t) !== f.date, dZ = t.slice(0, 10) !== f.date;
+    el.textContent = entryZ ? `${hmL(t)}L${dL ? ' +1' : ''}${dZ ? ' (Z +1)' : ''}` : `${hmZ(t)}Z${dZ ? ' +1' : ''}${dL ? ' (L +1)' : ''}`;
+  }
+}
+
+function refreshAfterEdit(f) { saveDraft(); renderDays(); const btn = document.querySelector(`#aList [data-f="${CSS.escape(f.id)}"]`); if (btn) btn.outerHTML = listItem(f, validate(draft)); renderWarn(); }
+
+$('editor').addEventListener('input', e => {
+  const f = draft.flights.find(x => x.id === sel); if (!f) return;
+  const id = e.target.id;
+  if (id === 'f-mission') f.mission = e.target.value.trim();
+  else if (id === 'f-mid') f.missionId = e.target.value.trim();
+  else if (id === 'f-loc') f.location = e.target.value.trim().toUpperCase();
+  else if (id === 'f-city') f.city = e.target.value.trim();
+  else if (id === 'f-rmk') f.remarks = e.target.value;
+  else if (id.startsWith('t-')) { f.times = readTimes(f); updateTimeEcho(f); }
+  else return;
+  refreshAfterEdit(f);
+});
+$('editor').addEventListener('change', e => {
+  const f = draft.flights.find(x => x.id === sel); if (!f) return;
+  const id = e.target.id;
+  if (id === 'f-date' && e.target.value) {
+    f.date = e.target.value; f.times = readTimes(f);
+    aDate = f.date; saveDraft(); renderAdmin(); return;
+  }
+  if (id === 'f-tail') {
+    f.tail = e.target.value; const a = ac(draft, f.tail);
+    if (a && !f.location) { f.location = a.location || a.home || ''; $('f-loc').value = f.location; if (!f.city) { f.city = a.city || ''; $('f-city').value = f.city; } }
+    if (!f.crew.some(c => c.id)) f.crew = templateFor(a?.type).map(pos => ({pos, id: '', name: ''}));
+    $('edT').textContent = `${f.tail || 'New flight'} \u00b7 ${dayLong(f.date)}`;
+    $('crewBox').innerHTML = crewRows(f); $('tmpl').textContent = `Apply ${typeOf(draft, f.tail) || 'aircraft'} crew template`;
+  } else if (id.startsWith('c-pos-')) { f.crew[+id.slice(6)].pos = e.target.value; $('crewBox').innerHTML = crewRows(f); }
+  else if (id.startsWith('c-per-')) { const c = f.crew[+id.slice(6)], p = draft.roster.find(x => x.id === e.target.value); c.id = e.target.value; c.name = p ? fullName(p) : ''; }
+  else if (id.startsWith('t-')) { const inp = e.target, v = parseHM(inp.value); if (v) inp.value = v; return; }
+  else return;
+  refreshAfterEdit(f);
+});
+$('editor').addEventListener('click', e => {
+  const f = draft.flights.find(x => x.id === sel); if (!f) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.z) { entryZ = b.dataset.z === 'Z'; renderEditor(); return; }
+  if (b.dataset.seg) { f[b.dataset.seg] = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); refreshAfterEdit(f); return; }
+  if (b.dataset.rm != null) { f.crew.splice(+b.dataset.rm, 1); $('crewBox').innerHTML = crewRows(f); refreshAfterEdit(f); return; }
+  if (b.id === 'addPos') { f.crew.push({pos: 'OBS', id: '', name: ''}); $('crewBox').innerHTML = crewRows(f); $('c-pos-' + (f.crew.length - 1)).focus(); refreshAfterEdit(f); return; }
+  if (b.id === 'tmpl') {
+    const want = templateFor(typeOf(draft, f.tail)), pool = f.crew.slice(), next = [];
+    for (const pos of want) { const i = pool.findIndex(c => c.pos === pos); next.push(i >= 0 ? pool.splice(i, 1)[0] : {pos, id: '', name: ''}); }
+    f.crew = next.concat(pool.filter(c => c.id));
+    $('crewBox').innerHTML = crewRows(f); refreshAfterEdit(f);
+  }
+});
+
+/* ---- roster ---- */
+$('nRole').innerHTML = ROLES.map(r => `<option>${r}</option>`).join('');
+const allTypes = () => [...new Set(draft.fleet.map(a => a.type).filter(Boolean))];
+function renderRoster() {
+  const q = $('pFind').value.trim().toLowerCase(), types = allTypes();
+  const ppl = draft.roster.filter(p => !q || `${p.last} ${p.first} ${p.role} ${p.email || ''}`.toLowerCase().includes(q))
+    .sort((a, b) => fullName(a).localeCompare(fullName(b)));
+  $('pCount').textContent = `${draft.roster.length} on roster, ${draft.roster.filter(p => p.active !== false).length} active`;
+  $('pTbl').innerHTML = `<thead><tr><th>Last</th><th>First</th><th>Email</th><th>Position</th><th>Qualified on</th><th>Active</th><th></th></tr></thead><tbody>` +
+    (ppl.map(p => `<tr data-p="${esc(p.id)}">
+      <td><input data-k="last" value="${esc(p.last)}" aria-label="Last name"></td>
+      <td><input data-k="first" value="${esc(p.first)}" aria-label="First name"></td>
+      <td><input data-k="email" type="email" value="${esc(p.email)}" aria-label="Email"></td>
+      <td><select data-k="role" aria-label="Position">${ROLES.map(r => `<option ${r === (p.role || 'Unassigned') ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
+      <td><div class="q">${types.map(t => `<label><input type="checkbox" data-q="${esc(t)}" ${p.quals?.includes(t) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div></td>
+      <td><input type="checkbox" data-k="active" ${p.active !== false ? 'checked' : ''} aria-label="Active"></td>
+      <td><button type="button" class="x" data-del="${esc(p.id)}" aria-label="Remove ${esc(p.last)}">&times;</button></td></tr>`).join('') || `<tr><td colspan="7" class="note">${q ? 'Nobody matches.' : 'The roster is empty. Add people above.'}</td></tr>`) + '</tbody>';
+}
+$('pFind').addEventListener('input', renderRoster);
+$('pCsv').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const ro = rosterFromCsv(await file.text());
+  const have = new Set(draft.roster.map(pid));
+  let added = 0, skipped = 0;
+  for (const p of ro.people) {
+    if (have.has(p.id)) { skipped++; continue; }
+    have.add(p.id); p.extra = {}; draft.roster.push(p); added++;
+  }
+  saveDraft(); renderRoster();
+  msg(`Imported ${added} ${added === 1 ? 'person' : 'people'} from ${esc(file.name)}${skipped ? `, skipped ${skipped} already on the roster` : ''}. Set positions and qualifications here, then publish.`, 'ok');
+});
+$('addP').addEventListener('submit', e => {
+  e.preventDefault();
+  const p = {last: $('nLast').value.trim(), first: $('nFirst').value.trim(), email: '', role: $('nRole').value, quals: [], active: true};
+  if (!p.last) return;
+  p.id = pid(p); if (draft.roster.some(x => x.id === p.id)) { msg(`${esc(fullName(p))} is already on the roster.`); return; }
+  draft.roster.push(p); saveDraft(); e.target.reset(); renderRoster(); $('nLast').focus();
+});
+function rosterEdit(e) {
+  const tr = e.target.closest('tr[data-p]'); if (!tr) return;
+  const p = draft.roster.find(x => x.id === tr.dataset.p); if (!p) return;
+  const k = e.target.dataset.k, q = e.target.dataset.q;
+  if (q) { const s = new Set(p.quals || []); e.target.checked ? s.add(q) : s.delete(q); p.quals = [...s]; }
+  else if (k === 'active') p.active = e.target.checked;
+  else if (k) p[k] = e.target.value.trim();
+  else return;
+  saveDraft();
+}
+$('pTbl').addEventListener('input', rosterEdit);
+$('pTbl').addEventListener('change', rosterEdit);
+$('pTbl').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const p = draft.roster.find(x => x.id === b.dataset.del); if (!p) return;
+  const used = draft.flights.filter(f => f.crew.some(c => c.id === p.id) && f.date >= todayL()).length;
+  askDlg('Remove from roster', `Remove ${fullName(p)}?${used ? ` They are on ${used} upcoming flight${used > 1 ? 's' : ''}; those seats will be flagged. Marking them inactive instead keeps history tidy.` : ''}`, 'Remove', () => { draft.roster = draft.roster.filter(x => x.id !== p.id); saveDraft(); renderRoster(); });
+});
+
+/* ---- fleet ---- */
+function renderFleetA() {
+  $('aTbl').innerHTML = `<thead><tr><th>Tail</th><th>Type</th><th>Name</th><th>Home</th><th>Current location</th><th>Location name</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody>` +
+    draft.fleet.map(a => `<tr data-a="${esc(a.tail)}">
+      <td><b>${esc(a.tail)}</b></td>
+      <td><input data-k="type" list="types" value="${esc(a.type)}" aria-label="Type"></td>
+      <td><input data-k="name" value="${esc(a.name)}" aria-label="Name"></td>
+      <td style="width:90px"><input data-k="home" value="${esc(a.home)}" aria-label="Home"></td>
+      <td style="width:120px"><input data-k="location" value="${esc(a.location)}" aria-label="Current location"></td>
+      <td><input data-k="city" value="${esc(a.city)}" aria-label="Location name"></td>
+      <td><select data-k="status" aria-label="Status"><option ${a.status !== 'DOWN' ? 'selected' : ''}>UP</option><option ${a.status === 'DOWN' ? 'selected' : ''}>DOWN</option></select></td>
+      <td><input data-k="note" value="${esc(a.note)}" aria-label="Note"></td>
+      <td><button type="button" class="x" data-del="${esc(a.tail)}" aria-label="Remove ${esc(a.tail)}">&times;</button></td></tr>`).join('') + '</tbody>';
+}
+function fleetEdit(e) {
+  const tr = e.target.closest('tr[data-a]'); if (!tr || !e.target.dataset.k) return;
+  const a = draft.fleet.find(x => x.tail === tr.dataset.a); if (!a) return;
+  let v = e.target.value.trim(); if (['home', 'location'].includes(e.target.dataset.k)) v = v.toUpperCase();
+  a[e.target.dataset.k] = v; saveDraft();
+}
+$('aTbl').addEventListener('input', fleetEdit);
+$('aTbl').addEventListener('change', fleetEdit);
+$('aTbl').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  askDlg('Remove aircraft', `Remove ${b.dataset.del} from the fleet list? Flights already scheduled on it keep the tail number.`, 'Remove', () => { draft.fleet = draft.fleet.filter(a => a.tail !== b.dataset.del); saveDraft(); renderFleetA(); });
+});
+$('addA').addEventListener('submit', e => {
+  e.preventDefault();
+  const tail = $('nTail').value.trim().toUpperCase();
+  if (!tail) return;
+  if (draft.fleet.some(a => a.tail === tail)) { msg(`${esc(tail)} is already in the fleet list.`); return; }
+  draft.fleet.push({tail, type: $('nType').value.trim(), name: $('nName').value.trim(), home: $('nHome').value.trim().toUpperCase(), location: $('nHome').value.trim().toUpperCase(), status: 'UP', note: ''});
+  saveDraft(); e.target.reset(); $('nHome').value = 'KLAL'; renderAdmin();
+});
+
+/* ---- publishing setup ---- */
+function fillConn() { const c = conn(), g = guessRepo(); $('gOwner').value = c.owner || g.owner || ''; $('gRepo').value = c.repo || g.repo || ''; $('gBranch').value = c.branch; $('gPath').value = c.path; $('gRoster').value = c.rosterPath; $('gToken').value = ''; $('gToken').placeholder = c.token ? 'Token saved on this computer' : 'github_pat_...'; }
+$('connF').addEventListener('submit', e => {
+  e.preventDefault();
+  lsSet(LS.conn, JSON.stringify({owner: $('gOwner').value.trim(), repo: $('gRepo').value.trim(), branch: $('gBranch').value.trim() || CONFIG.defaultBranch, path: $('gPath').value.trim().replace(/^\/+/, '') || CONFIG.dataFile, rosterPath: $('gRoster').value.trim().replace(/^\/+/, '') || CONFIG.rosterFile}));
+  if ($('gToken').value.trim()) lsSet(LS.token, $('gToken').value.trim());
+  fillConn(); $('connOut').textContent = 'Saved on this computer.';
+});
+$('forgetTok').addEventListener('click', () => { lsSet(LS.token, null); fillConn(); $('connOut').textContent = 'Token removed from this computer.'; });
+$('testConn').addEventListener('click', async () => {
+  const c = conn(); const out = $('connOut');
+  if (!ready(c)) { out.textContent = 'Save the owner, repository and token first.'; return; }
+  out.textContent = 'Checking\u2026';
+  try {
+    const r = await ghRead();
+    out.textContent = `Connected. ${r.scheduleFound ? `${c.path} last published ${r.data.updated ? hmL(Date.parse(r.data.updated)) + 'L ' + dayShort(ymdL(r.data.updated)) : '(no date)'}` : `${c.path} does not exist yet; publishing will create it`}. ${r.rosterFound ? `${c.rosterPath} has ${r.data.roster.length} people` : `${c.rosterPath} does not exist yet; publishing will create it`}.`;
+  }
+  catch (e) { out.textContent = `Failed: ${e.message}. ${e.status === 401 ? 'The token is wrong or expired.' : e.status === 404 ? 'Check the owner, repository and branch, and that the token covers this repository.' : ''}`; }
+});
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('dlJson').addEventListener('click', () => download('schedule.json', scheduleJson(stamp(canonicalize(clone(draft)), 'DL')), 'application/json'));
+$('dlCsv').addEventListener('click', () => download('roster.csv', rosterToCsv(canonicalize(clone(draft)).roster, draft.rosterExtra), 'text/csv'));
+$('dlCsv2').addEventListener('click', () => $('dlCsv').click());
+$('newPw').addEventListener('input', e => { $('newHash').textContent = e.target.value ? sha256(e.target.value) : '\u2014'; });
+
+/* ---- discard / submit ---- */
+$('discardBtn').addEventListener('click', () => askDlg('Discard changes', 'Throw away every unpublished change and go back to the live schedule?', 'Discard', () => { draft = clone(base); lsSet(LS.draft, null); sel = null; renderAdmin(); msg(''); }));
+
+function stamp(d, by) { d.version = 1; d.updated = new Date().toISOString().replace(/\.\d+Z$/, 'Z'); d.updatedBy = by; return d; }
+
+$('submitBtn').addEventListener('click', () => {
+  const c = changes(base, draft);
+  if (!c.total) { msg('Nothing to publish. The live board already matches this draft.'); return; }
+  if (!ready(conn())) {
+    msg('Publishing is not set up on this computer. Add the repository and token under <b>Publishing setup</b>, or download <code>schedule.json</code> there and upload it to GitHub by hand.');
+    document.querySelector('[data-tab=conn]').click(); return;
+  }
+  const w = validate(draft).filter(x => x.date >= todayL());
+  const li = [];
+  if (c.fa) li.push(`${c.fa} flight${c.fa > 1 ? 's' : ''} added`);
+  if (c.fc) li.push(`${c.fc} flight${c.fc > 1 ? 's' : ''} changed`);
+  if (c.fd) li.push(`${c.fd} flight${c.fd > 1 ? 's' : ''} removed`);
+  if (c.r) li.push(`${c.r} roster change${c.r > 1 ? 's' : ''}`);
+  if (c.a) li.push(`${c.a} fleet change${c.a > 1 ? 's' : ''}`);
+  if (w.length) li.push(`<b style="color:var(--red)">${w.length} item${w.length > 1 ? 's' : ''} still flagged to check</b>`);
+  $('pubSum').innerHTML = li.map(x => `<li>${x}</li>`).join('');
+  $('pubBy').value = lsGet(LS.by) || ''; $('pubErr').textContent = ''; $('pubGo').disabled = false; $('pubGo').textContent = 'Publish live';
+  $('pubDlg').showModal(); $('pubBy').focus();
+});
+
+$('pubF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const by = $('pubBy').value.trim().toUpperCase(); if (!by) return;
+  lsSet(LS.by, by);
+  $('pubGo').disabled = true; $('pubGo').textContent = 'Publishing\u2026'; $('pubErr').textContent = '';
+  const n = changes(base, draft).total;
+  try {
+    const c = conn(), cm = `Schedule update by ${by} (${n} change${n > 1 ? 's' : ''})`;
+    canonicalize(draft);
+    let attempt = 0, rosterSaved = true, rosterErr = null;
+    while (true) {
+      const latest = await ghRead();
+      const out = stamp(merge(base, draft, latest.data), by);
+      const csv = rosterToCsv(out.roster, out.rosterExtra);
+      try {
+        await gh('PUT', {message: cm, content: b64enc(scheduleJson(out)), branch: c.branch, ...(latest.sha ? {sha: latest.sha} : {})}, c.path);
+        if (csv !== latest.data.rosterText) {
+          try { await gh('PUT', {message: cm + ' - roster', content: b64enc(csv), branch: c.branch, ...(latest.rosterSha ? {sha: latest.rosterSha} : {})}, c.rosterPath); }
+          catch (err) { rosterSaved = false; rosterErr = err; }
+        }
+        const mine = clone(draft.roster);
+        if (!rosterSaved) { out.roster = latest.data.roster; out.rosterText = latest.data.rosterText; } else out.rosterText = csv;
+        base = out; draft = clone(out); if (!rosterSaved) draft.roster = mine;
+        break;
+      } catch (err) { if ((err.status === 409 || err.status === 422) && attempt++ < 2) continue; throw err; }
+    }
+    if (!rosterSaved) { lsSet(LS.draft, null); saveDraft(); data = clone(base); $('pubDlg').close(); renderAdmin(); msg(`The schedule was published, but roster.csv was not saved (${esc(rosterErr.message)}). Your roster changes are still in the draft; submit again to retry.`); return; }
+    lsSet(LS.draft, null);
+    data = clone(base); lastOk = Date.now(); lastErr = null;
+    $('pubDlg').close();
+    renderAdmin();
+    msg(`Published at ${hmL(Date.now())}L. GitHub Pages usually redeploys within a minute or two, and every open screen picks it up on its next check.`, 'ok');
+  } catch (err) {
+    $('pubGo').disabled = false; $('pubGo').textContent = 'Try again';
+    $('pubErr').textContent = `Not published: ${err.message}.${err.status === 401 || err.status === 403 ? ' Check the token under Publishing setup.' : ''} Your draft is safe on this computer.`;
+  }
+});
+
+/* ---------------- clocks and polling ---------------- */
+function tick() {
+  renderClock();
+  const td = todayL();
+  if (td !== lastToday) { if (followToday) viewDate = td; lastToday = td; }
+  if (!adminOpen) { if (data) { renderToolbar(); renderWeek(); renderKpi(); renderBoard(); } renderFeed(); }
+  else if (Date.now() - lastAct > CONFIG.idleLockMinutes * 60000) { lockAdmin(); }
+}
+renderClock();
+if (location.hash === '#wall' || lsGet(LS.wall) === '1') setWall(true);
+loadLive();
+setInterval(tick, 15000);
+setInterval(() => { if (!document.hidden) loadLive(); }, CONFIG.pollSeconds * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); loadLive(); } });
+addEventListener('hashchange', () => setWall(location.hash === '#wall'));
+}
+</script>
+</body>
+</html>
